@@ -1,0 +1,32 @@
+{
+  "id": "solfaia",
+  "shortName": "Content Machine",
+  "connectorName": "itsends",
+  "connectorConfigDir": ".itsends",
+  "brand": "Solfaia",
+  "appName": "Solfaia Content Machine",
+  "description": "Private Solfaia content production command center.",
+  "appOrigin": "https://content.solfaia.com",
+  "apiOrigin": "https://api.content.solfaia.com",
+  "features": [
+    "instagram",
+    "facebook",
+    "threads",
+    "tiktok",
+    "x",
+    "linkedin",
+    "youtube",
+    "telegram",
+    "trial_reels",
+    "comment_dm",
+    "inbox",
+    "x_research",
+    "social_dashboard",
+    "community",
+    "x_metrics",
+    "content_production",
+    "scheduler",
+    "assets",
+    "studio"
+  ]
+}

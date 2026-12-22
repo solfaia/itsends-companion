@@ -1,0 +1,26 @@
+itsends companion
+Copyright 2026 David Paulos Da Fonseca / Solfaia
+
+This connector adapts the transport, configuration, security, CLI, and MCP
+patterns from the open-source SocialAIA Agent Connector:
+https://github.com/solfaia/socialaia-agent-connector
+
+The SocialAIA Agent Connector is Copyright 2026 David Paulos Da Fonseca and
+licensed under the Apache License, Version 2.0.
+
+cloud-check/en.ogg and cloud-check/lb.ogg are short speech
+samples used only by `itsends cloud-check`. They come from FLEURS (Few-shot
+Learning Evaluation of Universal Representations of Speech), Google, licensed
+under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
+https://huggingface.co/datasets/google/fleurs, revision
+70bb2e84b976b7e960aa89f1c648e09c59f894dd, dev sets en_us and lb_lu. Changes:
+three recordings per language were joined with short pauses and converted to
+Opus.
+
+vendor/x-caption.cjs is built from twitter-text (Apache License 2.0) and its
+dependencies; see vendor/TWITTER-TEXT-LICENSE. vendor/pdf-author.cjs is built
+from pdf-lib and @pdf-lib/fontkit (MIT) and their dependencies; see
+vendor/PDF-AUTHOR-LICENSES.txt.
+
+The Apache License, Version 2.0 covers the code. It gives no right to use the
+itsends name, logo or mascot, or the name Solfaia (section 6 of the license).

@@ -1,0 +1,27 @@
+{
+  "name": "Two-presenter character explainer",
+  "slug": "two-presenter-character-explainer",
+  "description": "Your own cast, worlds and brand. A free local dialogue film with measured timing and quality gates.",
+  "projectId": null,
+  "spec": {
+    "mediaKinds": [
+      "video"
+    ],
+    "aspectRatios": [
+      "9:16",
+      "16:9"
+    ],
+    "minDuration": null,
+    "maxDuration": null,
+    "platforms": []
+  },
+  "agentRecipe": "Read get_connector_guide topic=motion through every nextOffset, then the installed CHARACTER_MOTION_VIDEO_PLAYBOOK.md. Use motion_kit_status. Choose the exact owned project, read all project memory and reuse existing cast/sets/voices/kit versions. Interview 2\u20134 differentiators once; verify each product/offer claim against project documents and save the brand profile using existing project profile/memory tools. Free is a verified fact, not a mandatory claim; ask the human if unclear. Target 35\u201360s without a hard duration ceiling. Two presenters, one feature: hook, reaction, named feature/verified offer bridge, other presenter question, explanation, feelings/payoff, CTA. Every pillar must be said AND shown. Preview cast poses/emotions/visemes and set cameras; obtain approval and save versions. Stylised self-cartoons requested by the user need no rights checkbox; photoreal/face-trained likenesses use human attestation. Plain Kokoro am_michael + af_heart, speed 1.1, natural gaps, no pitch/polish; no paid fallback. Voice first, measured words second; captions, anchors, edits and mouths use those timings. Render a script table and storyboard, obtain approval for its exact hash, then render in the background and poll progress. Preserve protected emotional beats and bridge; cut only at phrase pauses; app shots >=2s, presenters >=0.8s. All Appendix D/E defaults/checks apply: shared safe-band word captions, real brand assets, visemes, calm deterministic heads, word-keyed feature clocks paused during cutaways, animated real logo and end-card captions. QA blocks failures before handoff and verifies the final encoded MP4. Instagram alone can use keyword/DM CTA and only with verified working delivery evidence: actual topic guide, truthful offer, signposted 2\u20133 guide wins, closing keyword, consistent voice/card/post/PDF. Other platforms use destination-specific link endings. Build a useful 3\u20135-page guide through build_audience_pdf and inspect every page. Upload exact final/source files, preserving canonicalCharacters metadata and explicit library item/version references, then create_imported_media_package. No approval, scheduling, rule activation, messaging, publishing, paid generation or server execution is implied. The human reviews the sound-enabled final MP4. Read list_hooks; ask once and save the project hook choice. Audition real openings. Use platform(s) for native closers and recomposed frames from cached common dialogue. Block collapsed timing after promptless/energy retries. plan_character_series is no-write: one idea/day, all versions together in its production/drop. Verify inherited Trial settings and Page publishing blockers. Never add unverified @handles.",
+  "captionGuidance": "Write platform-native copy. Instagram keyword offers require working delivery evidence; all other destinations use the link variant. Free claims must be verified.",
+  "exampleAssetIds": [],
+  "libraryKitId": null,
+  "runtimeKit": {
+    "id": "two-presenter-character-explainer",
+    "version": "1.1.0"
+  },
+  "status": "active"
+}

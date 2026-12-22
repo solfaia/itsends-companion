@@ -1,0 +1,30 @@
+# A version tag puts that version on npm's waiting list. It goes public only after the owner approves it on npm with a
+# passkey. There is no npm token: npm trusts exactly this workflow in this repository (trusted publishing).
+name: Release
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+permissions: {}
+concurrency:
+  group: release
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # proves to npm that this workflow is asking; also signs where the package was built
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: The tag must match the version in package.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: test "$TAG" = "v$(node -p "require('./package.json').version")"
+      - run: node --test checks/companion.cjs
+      - run: npx --yes npm@11.21.3 stage publish --access public --provenance

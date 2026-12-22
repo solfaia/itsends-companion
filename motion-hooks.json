@@ -1,0 +1,209 @@
+{
+  "crisp_snap": {
+    "visual": "punch",
+    "label": "Crisp snap",
+    "gain": 0.9
+  },
+  "double_snap": {
+    "visual": "punch",
+    "label": "Double snap",
+    "gain": 0.85
+  },
+  "studio_snap": {
+    "visual": "punch",
+    "label": "Studio snap (roomier)",
+    "gain": 0.9
+  },
+  "whoosh_in": {
+    "visual": "whip",
+    "label": "Whoosh in + soft hit",
+    "gain": 0.8
+  },
+  "swish_pop": {
+    "visual": "punch",
+    "label": "Swish + pop",
+    "gain": 0.8
+  },
+  "levelup_chime": {
+    "visual": "glow",
+    "label": "Level-up chime",
+    "gain": 0.6
+  },
+  "xp_coin": {
+    "visual": "glow",
+    "label": "XP coin",
+    "gain": 0.6
+  },
+  "notif_pop": {
+    "visual": "punch",
+    "label": "Notification pop",
+    "gain": 0.7
+  },
+  "shutter": {
+    "visual": "punch",
+    "label": "Camera shutter",
+    "gain": 0.8
+  },
+  "bass_drop": {
+    "visual": "shake",
+    "label": "Bass drop",
+    "gain": 0.7
+  },
+  "cinematic_boom": {
+    "visual": "shake",
+    "label": "Cinematic boom",
+    "gain": 0.7
+  },
+  "record_scratch": {
+    "visual": "freeze",
+    "label": "Record scratch",
+    "gain": 0.6
+  },
+  "glitch": {
+    "visual": "glitch",
+    "label": "Digital glitch",
+    "gain": 0.5
+  },
+  "hand_clap": {
+    "visual": "punch",
+    "label": "Hand clap",
+    "gain": 0.85
+  },
+  "heartbeat": {
+    "visual": "pulse",
+    "label": "Heartbeat",
+    "gain": 0.55
+  },
+  "typewriter_ding": {
+    "visual": "punch",
+    "label": "Typewriter + ding",
+    "gain": 0.6
+  },
+  "bubble_pop": {
+    "visual": "punch",
+    "label": "Bubble pop",
+    "gain": 0.65
+  },
+  "level_down": {
+    "visual": "dim",
+    "label": "Level-down (game fail)",
+    "gain": 0.35
+  },
+  "clock_tick": {
+    "visual": "punch",
+    "label": "Clock tick-tock",
+    "gain": 1.0
+  },
+  "_house": [
+    "whoosh_in",
+    "swish_pop",
+    "levelup_chime",
+    "xp_coin",
+    "notif_pop",
+    "shutter",
+    "bass_drop",
+    "heartbeat",
+    "typewriter_ding",
+    "bubble_pop",
+    "level_down",
+    "clock_tick"
+  ],
+  "_moods": {
+    "whoosh_in": [
+      "quiet",
+      "alone",
+      "arrive",
+      "home",
+      "enter",
+      "step"
+    ],
+    "swish_pop": [
+      "tabs",
+      "app",
+      "open",
+      "switch",
+      "quick",
+      "install"
+    ],
+    "levelup_chime": [
+      "level",
+      "prestige",
+      "evolve",
+      "avatar",
+      "win",
+      "unlock"
+    ],
+    "xp_coin": [
+      "xp",
+      "rare",
+      "reward",
+      "earn",
+      "stake",
+      "coin"
+    ],
+    "notif_pop": [
+      "group",
+      "chat",
+      "friends",
+      "message",
+      "invite",
+      "community"
+    ],
+    "shutter": [
+      "week",
+      "report",
+      "snapshot",
+      "review",
+      "look back",
+      "photo"
+    ],
+    "bass_drop": [
+      "urgent",
+      "everything",
+      "nothing",
+      "priority",
+      "sort",
+      "boom"
+    ],
+    "heartbeat": [
+      "honest",
+      "fear",
+      "lose",
+      "partner",
+      "quit",
+      "nervous"
+    ],
+    "typewriter_ding": [
+      "list",
+      "things",
+      "done",
+      "tasks",
+      "write",
+      "big 3"
+    ],
+    "bubble_pop": [
+      "journal",
+      "private",
+      "secret",
+      "never post",
+      "thoughts",
+      "soft"
+    ],
+    "level_down": [
+      "again",
+      "skip",
+      "fail",
+      "broke",
+      "habit",
+      "streak"
+    ],
+    "clock_tick": [
+      "hours",
+      "time",
+      "clock",
+      "today",
+      "minutes",
+      "late"
+    ]
+  }
+}

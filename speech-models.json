@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "note": "Open speech models the companion installs for local transcription. Served read-only at <api>/api/models/<id>/<file>; every file is pinned by size and SHA-256. Publish with scripts/publish-speech-models.mjs.",
+  "models": {
+    "itsends-lb-medium-v2-int8": {
+      "language": "lb",
+      "label": "itsends Luxembourgish (LuxASR medium v2, 8-bit)",
+      "engine": "faster-whisper",
+      "computeType": "int8",
+      "source": {
+        "repository": "unilux/whisper-medium-v2-luxembourgish",
+        "revision": "9c0ebf5396d3dc9d18ab227e0217122739413dfd",
+        "sha256": "9c944d31760ac5e2b50222b1257688952d5165bb10abc1115bea364c4429cc81",
+        "author": "LuxASR team, University of Luxembourg",
+        "license": "OpenMDW-1.1",
+        "base": "openai/whisper-medium (Apache-2.0)"
+      },
+      "postprocess": ["join-d-apostrophe"],
+      "bytes": 779748114,
+      "files": [
+        {"name": "config.json", "bytes": 1399, "sha256": "bf067d32f8917b29491b74bfce8d383e5fb162044e417d5ec88a975181dd790f"},
+        {"name": "preprocessor_config.json", "bytes": 356, "sha256": "994838f1fa6462c8b9b3c90edada831f11f3dd8b4664634e18f4694d005c9dbf"},
+        {"name": "tokenizer.json", "bytes": 3930494, "sha256": "7b469ff15eb7816315aa45eec391f5943d639b9d73d110f5c003df5192fd54e3"},
+        {"name": "vocabulary.json", "bytes": 1068103, "sha256": "5ad28279db5e546349708b9a74736e2c018737ac5a600f1048f1f26c99b85b47"},
+        {"name": "LICENSE", "bytes": 2619, "sha256": "2ab44b68365473c112f5092211a38f231cb23e50de68b75a13369adbd76a74df"},
+        {"name": "LICENSE-APACHE-2.0", "bytes": 11358, "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"},
+        {"name": "NOTICE", "bytes": 1234, "sha256": "37cb94f80f00a458ce2b7222d504e383bf9bbbbbb20274d8097d449ee15cbacf"},
+        {"name": "SOURCE-MODEL-CARD.md", "bytes": 1402, "sha256": "921f686c2c4a2ccfd1c833236f29922fb7a139a1253be50fc925ec5486171230"},
+        {"name": "model.bin", "bytes": 774731149, "sha256": "137b6d7c7d4181ab0df56559758db144e800db7b8fe2392d6ee17454787c3b4f", "parts": [
+          {"name": "model.bin.part0", "bytes": 199229440, "sha256": "c06230f040ac1b69f1b7b681fcbe41ef8f1136ecff432fa4a0cf0a42a5f26de8"},
+          {"name": "model.bin.part1", "bytes": 199229440, "sha256": "f4d2ccdd3a1d3cbdf11fc193c2b71171d268c23b7341a60e7548d1b04f9a566f"},
+          {"name": "model.bin.part2", "bytes": 199229440, "sha256": "50e08ba8f045679cd1bee27a25a1691f58d49845820eb04b8021be1e1065e948"},
+          {"name": "model.bin.part3", "bytes": 177042829, "sha256": "0a6849caa3f0d0840476e64d2fea47afba96286fecf02af98512f01354f6e933"}
+        ]}
+      ]
+    }
+  }
+}

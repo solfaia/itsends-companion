@@ -1,0 +1,15 @@
+'use strict';
+// Detached supervisor. Persists bounded progress and a terminal receipt after client exit.
+const fs=require('fs'),path=require('path'),{spawn}=require('child_process');
+const file=process.argv[2],python=process.argv[3],script=process.argv[4];
+const read=()=>JSON.parse(fs.readFileSync(file,'utf8'));
+function update(patch){const current=read(),tmp=file+'.runner.tmp';fs.writeFileSync(tmp,JSON.stringify({...current,...patch,updatedAt:new Date().toISOString()},null,2),{mode:0o600});fs.renameSync(tmp,file);}
+if(read().cancelRequested){update({status:'cancelled'});process.exit(0);}
+update({status:'running',pid:process.pid});
+const err=fs.openSync(path.join(path.dirname(file),'worker-errors.txt'),'a',0o600);
+const child=spawn(python,['-I',script,path.join(path.dirname(file),'request.json')],{stdio:['ignore','pipe',err],shell:false});let buffer='',last={},cancelling=false;
+const heartbeat=setInterval(()=>{const j=read();if(j.cancelRequested&&!cancelling){cancelling=true;if(process.platform==='win32')require('child_process').spawn('taskkill',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',shell:false});else process.kill(-process.pid,'SIGTERM');}else update({heartbeatAt:new Date().toISOString()});},5000);
+child.stdout.on('data',data=>{buffer+=data;let at;while((at=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,at);buffer=buffer.slice(at+1);try{const event=JSON.parse(line);if(event.stage==='complete')last={result:event.result};else if(event.stage==='failed')last={error:event.error};else update({progress:event});}catch{} }if(buffer.length>20000)buffer=buffer.slice(-20000);});
+child.on('error',e=>{last={error:e.message};});
+child.on('close',async(code,signal)=>{clearInterval(heartbeat);fs.closeSync(err);if(code===0&&last.result?.guideRecipe){try{update({progress:{stage:'guide',message:'Building local topic PDF'}});const recipe=JSON.parse(fs.readFileSync(last.result.guideRecipe,'utf8'));const pdfPath=path.join(read().output,'guide.pdf');last.result.guide=await require('./audience-pdf.cjs').buildAudiencePdf({outputPath:pdfPath,recipe});}catch(e){last={error:'Guide build failed: '+e.message};code=1;}}if(code===0&&last.result&&read().command==='render_film'){try{const req=JSON.parse(fs.readFileSync(path.join(path.dirname(file),'request.json'),'utf8'));require('./motion-series.cjs').record(path.dirname(path.dirname(file)),req.input._seriesPlan);}catch(e){last.result.seriesHistoryError=e.message;}}if(code===0&&last.result?.handoffManifest&&last.result.guide){const p=last.result.handoffManifest;const m=JSON.parse(fs.readFileSync(p,'utf8'));m.files.guide=last.result.guide.filePath;m.guideReviewRequired=true;fs.writeFileSync(p,JSON.stringify(m,null,2),{mode:0o600});}update({...last,status:read().cancelRequested?'cancelled':code===0&&last.result?'completed':'failed',...(code!==0&&!last.error?{error:'Local renderer failed; inspect private worker-errors.txt'}:{}),exitCode:code,signal,completedAt:new Date().toISOString()});});
+process.on('SIGTERM',()=>{try{child.kill('SIGTERM');}catch{}update({cancelRequested:true,status:'cancelled'});});

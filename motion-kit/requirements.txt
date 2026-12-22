@@ -1,0 +1,8 @@
+numpy==2.5.4
+Pillow==13.0.0
+soundfile==0.14.0
+kokoro-onnx==0.6.1
+phonemizer==3.4.0
+espeakng-loader==0.2.4
+faster-whisper==1.2.1
+av==18.1.0
