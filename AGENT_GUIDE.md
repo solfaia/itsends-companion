@@ -478,6 +478,15 @@ Optional speedy mode needs exact connected accounts, configured HH:MM slots, ten
 
 See [the complete automation guide](./docs/CLIP_AUTOMATION.md) for installation, schema/timebases, style overrides, limitations and recovery. Restart MCP for tool discovery.
 
+## Where people find their clips and films (0.87.0)
+
+Clips of the person's own videos and finished films go to a visible folder on their computer: `itsends` in the home folder, with `Clips` and `Films`. `prepare_video_clips` returns `folderPath`; a finished `render_film` job returns `result.savedTo` with `folderPath`, `files` and `howToFind`. Tell the person that place in plain words. Give the film a short plain `title` in `render_film`; it becomes the file name. If `savedTo` is missing, the film is finished and at `result.path`; say so and, if `savedToError` is there, why.
+
+- "Where are my clips?" → `open_itsends_folder {which:"clips"}` opens it. `{open:false}` only returns the path.
+- "I want it always in view" → `open_itsends_folder {forSidebar:true}` shows the folder selected; then read them `howToKeep` (Mac: drag it into Favorites; Windows: right-click → Pin to Quick access). Apps cannot do that step for them.
+- A clip folder the person chose with `set_local_clip_storage` comes first. Interview recordings keep Studio Clips. A person's own folder called itsends is never used; then it is `itsends files`.
+- On a customer's cloud computer there is no visible folder: upload finished files to the Library.
+
 ## Finished-clip destination (0.28.2)
 
 Use local MCP `get_local_clip_storage {}` to report this tenant's full destination on this computer. `set_local_clip_storage {folderPath:"/absolute/existing/writable/folder"}` changes future processing jobs after explicit human folder choice; null restores Studio Clips under the watched recordings root. Requires content:read/write respectively. No existing files move and raw recordings keep their separate folder. Jobs already running retain their captured destination. CLI: `get-local-clip-storage --profile NAME`, `set-local-clip-storage --profile NAME --folder /path`, or `--reset`. Before a watcher has remembered the recordings root, read can take an explicitly authorized `recordingsDirectory` to resolve the default.

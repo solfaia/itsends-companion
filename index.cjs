@@ -591,6 +591,7 @@ async function callTool(config, name, input = {}) {
     case 'inspect_local_media_folder': return inspectLocalMediaFolder(input);
     case 'read_local_text_file': return readLocalTextFile(input);
     case 'upload_local_asset': return api.uploadLocalAsset(config, input);
+    case 'open_itsends_folder': return openItsendsFolder(config, input);
     case 'get_local_clip_storage':
     case 'set_local_clip_storage': {
       const status=await api.status(config),scope=name==='set_local_clip_storage'?'content:write':'content:read';
@@ -629,7 +630,7 @@ async function callTool(config, name, input = {}) {
       const connections=input.scheduleDrafts?(await api.connections(config)).connections||[]:[];
       return require('./clip-sync.cjs').syncPackage(requiredString(input.folderPath,'folderPath'),{...input,timeZone:status.timezone,connections,apiOrigin:config.apiUrl,tenantId:status.tenantId,probe:inspectVideoFile},{upload:body=>api.uploadLocalAsset(config,body),draft:body=>api.createScheduleDraft(config,body),calendar:query=>api.calendar(config,query),clips:cursor=>apiRequest(config,'GET','/api/connector/assets/all'+apiQuery({clips:'true',cursor})),update:(id,body)=>apiRequest(config,'PUT','/api/connector/assets/'+encodeURIComponent(id)+'/clip-metadata',body)});
     }
-    case 'prepare_video_clips': {const status=await api.status(config);if(!status.connector?.scopes?.includes('content:read'))throw Error('Required connector scope: content:read');return require('./video-clips.cjs').importVideo(input,{configDir:CONFIG_DIR,...(config.onProgress?{onProgress:config.onProgress}:{}),importDirectory:path.join(CONFIG_DIR,'tenants',status.tenantId,'imported-videos'),timeZone:status.timezone,outputFolder:require('./clip-storage.cjs').createClipStorage(CONFIG_DIR,{origin:config.apiUrl,tenant:status.tenantId}).resolve,projectContext:accountId=>readAccountProject(config,accountId),...(input.sync?{sync:folderPath=>callTool(config,'sync_clip_package',{folderPath})}:{})});}
+    case 'prepare_video_clips': {const status=await api.status(config);if(!status.connector?.scopes?.includes('content:read'))throw Error('Required connector scope: content:read');return require('./video-clips.cjs').importVideo(input,{configDir:CONFIG_DIR,...(config.onProgress?{onProgress:config.onProgress}:{}),importDirectory:path.join(CONFIG_DIR,'tenants',status.tenantId,'imported-videos'),timeZone:status.timezone,outputFolder:require('./clip-storage.cjs').createClipStorage(CONFIG_DIR,{origin:config.apiUrl,tenant:status.tenantId}).resolveVideos,projectContext:accountId=>readAccountProject(config,accountId),...(input.sync?{sync:folderPath=>callTool(config,'sync_clip_package',{folderPath})}:{})});}
     case 'prepare_recording_clips': {
       const status=await api.status(config);if(!status.connector?.scopes?.includes('content:read'))throw Error('Required connector scope: content:read');
       return require('./recording-clips.cjs').processTake(requiredString(input.directoryPath,'directoryPath'),{configDir:CONFIG_DIR,timeZone:status.timezone,outputFolder:require('./clip-storage.cjs').createClipStorage(CONFIG_DIR,{origin:config.apiUrl,tenant:status.tenantId}).resolve,recording:sessionId=>apiRequest(config,'GET','/api/connector/studio/sessions/'+encodeURIComponent(sessionId)+'/recording'),projectContext:accountId=>readAccountProject(config,accountId),voiceApi:voiceApi(config),...(input.language?{language:input.language}:{}),...(input.sync?{sync:(folderPath,style)=>callTool(config,'sync_clip_package',{folderPath,scheduleDrafts:style.scheduleDrafts===true,accounts:style.accounts,slots:style.slots,slotsPerDay:style.slotsPerDay})}:{})});
@@ -870,6 +871,23 @@ async function lastingScriptPath() {
   return stableScriptPath();
 }
 
+// "Show me my clips": Finder and Explorer don't show the home folder by default, so the assistant can open it.
+async function openItsendsFolder(config, input = {}) {
+  const visible = require('./visible-folder.cjs'), which = input.which || 'all';
+  if (!['all', 'clips', 'films'].includes(which)) throw new Error('which must be all, clips or films.');
+  if (visible.where(null, { configDir: CONFIG_DIR }) === null && cloud.active(CONFIG_DIR)) return { opened: false, message: 'This is a cloud computer: there is no folder to open. Finished files are in the itsends Library.' };
+  let folderPath = null;
+  if (which === 'clips') {
+    const status = await api.status(config);
+    folderPath = require('./clip-storage.cjs').createClipStorage(CONFIG_DIR, { origin: config.apiUrl, tenant: status.tenantId }).get().folderPath;
+  }
+  folderPath = folderPath || visible.folder({ all: null, clips: 'Clips', films: 'Films' }[which], { configDir: CONFIG_DIR });
+  if (!folderPath) throw new Error('The itsends folder could not be created in the home folder. Choose a folder for clips with set_local_clip_storage.');
+  const words = { howToFind: visible.howToFind(), howToKeep: visible.howToKeep() };
+  if (input.open === false) return { opened: false, folderPath, ...words };
+  return { ...require('./clip-storage.cjs').openClipFolder(folderPath, { select: input.forSidebar === true }), ...words };
+}
+
 async function setup(flags) {
   const app = flags.for === undefined ? null : String(flags.for).toLowerCase();
   if (app && !['claude', 'codex'].includes(app)) throw new Error('Use --for claude or --for codex.');
@@ -889,6 +907,8 @@ async function setup(flags) {
   }
   if (app) connectApp(app, script, profile);
   else console.log(`Run: ${connectorLaunchCommand(nodeLaunchPath(), script)} doctor --profile ${profile}`);
+  const visible = require('./visible-folder.cjs'), filesFolder = visible.KINDS.map(kind => visible.folder(kind, { configDir: CONFIG_DIR }))[0];
+  if (filesFolder) console.log(`Finished clips and films go to ${path.dirname(filesFolder)}. ${visible.howToFind()} ${visible.howToKeep()}`);
   // Local transcription starts by itself in the background (11 Dec 2026): sizes first, nothing to wait for.
   if (flags['no-local-transcription']) return;
   try {
@@ -1154,6 +1174,7 @@ Usage:
   itsends host-check [--fix]  Check (and safely repair) which companion each app launches
   itsends mcp-self-test [--profile name]  Verify clean JSON-RPC framing and tool discovery
   itsends mcp               JSON-RPC 2.0 MCP over stdio
+  itsends open-folder [clips|films]  Open the folder with your finished clips and films
   itsends get-local-clip-storage --profile codex
   itsends set-local-clip-storage --profile codex --folder /path/finished-clips
   itsends set-local-clip-storage --profile codex --reset
@@ -1363,6 +1384,7 @@ async function main() {
     if (summary.failed) process.exitCode = 1;
     return;
   }
+  if(command==='open-folder'){const opened=await openItsendsFolder(config,{which:flags._[1]});console.log(opened.folderPath?'Opened '+opened.folderPath:opened.message);return;}
   if(command==='get-local-clip-storage'){console.log(JSON.stringify(await callTool(config,'get_local_clip_storage',{recordingsDirectory:flags.directory}),null,2));return;}
   if(command==='content-projects'){console.log(JSON.stringify(await callTool(config,'list_content_projects',{}),null,2));return;}
   if(command==='init-content-workspace'){console.log(JSON.stringify(await callTool(config,'init_content_workspace',{projectId:requiredString(flags.project,'project'),folderPath:requiredString(flags.folder,'folder')}),null,2));return;}

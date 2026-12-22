@@ -1,6 +1,6 @@
 {
   "name": "itsends",
-  "version": "0.86.0",
+  "version": "0.87.0",
   "description": "Open-source connector for itsends: let Claude, Codex and other AI assistants make clips, plan posts and publish them from your computer.",
   "keywords": [
     "itsends",
@@ -48,6 +48,7 @@
     "clip-layout.cjs",
     "watermark.cjs",
     "clip-storage.cjs",
+    "visible-folder.cjs",
     "clip-sync.cjs",
     "recording-clips.cjs",
     "clip-render.py",

@@ -59,6 +59,18 @@ Calendar posts remain unapproved drafts. You review video, wording, timing, tria
 
 Receipt files preserve exact uploaded assets and draft identities. An exact retry reuses them; edit existing Calendar drafts to change a synced plan rather than importing duplicates. Slot configuration currently belongs to Clips defaults; the general Calendar does not yet have a separate global posting-slot preset.
 
+## Finished clips and films: the itsends folder (companion 0.87.0)
+
+Clips of your own videos and finished films go to one folder that is easy to find: **itsends** in your home folder, with **Clips** and **Films** inside. The companion makes it by itself.
+
+- **Mac:** Finder → menu Go → Home → itsends. To always see it on the left, drag the folder into **Favorites**.
+- **Windows:** File Explorer → click the address bar, type `%USERPROFILE%`, press Enter → itsends. To always see it on the left, right-click the folder and choose **Pin to Quick access**.
+- Or say to your assistant: "Open my itsends folder" (`open_itsends_folder`), or run `itsends open-folder`.
+
+Each finished film gets its own folder with the date and its name, for example `Films/2026-12-22 Opening day/Opening day.mp4`. A new film never replaces an earlier one.
+
+What stays the same: a clip folder you chose yourself is still used, interview recordings keep their clips in **Studio Clips** next to the recordings, and older files are not moved. If you already have a folder called itsends with your own files in it, the companion leaves it alone and uses `itsends files`. On your AI plan's cloud computer there is no such folder; finished files go to the Library.
+
 ## Local clip folder (companion 0.28.2)
 
 Finished clip packages have their own destination, separate from the browser's raw-recording folder. The default is `Studio Clips` inside the recordings root watched by the companion. In **Clips → Connect local companion**, select that same recordings folder once. **Local clip folder** then shows the full absolute destination even when the queue is empty, with Copy path, Open in Finder (Open folder on other systems), and Change folder. Change folder offers a native Finder chooser on macOS or an existing absolute writable path. Use default folder resets it. Open in Finder creates the default Studio Clips folder if it has not been used yet; drag it into Finder Favorites for quick access.
