@@ -29,6 +29,8 @@ npx -y itsends setup --for codex
 - **It has no dependencies and no install scripts.** Installing it runs nothing and brings in no other package.
 - **It installs itself in one folder**, `~/.local/share/itsends-companion`, and keeps your key and settings in `~/.itsends`,
   readable only by you. The key goes only to the itsends API.
+- **The speech tools don't report back.** Microsoft's onnxruntime and Hugging Face's library send usage data by default. The
+  companion switches that off before they start.
 - **It never sees your social media passwords or tokens.** Those stay encrypted on the itsends server.
 - **Video work happens on your computer.** Transcription, captions and rendering run locally with FFmpeg and Whisper. The
   companion downloads speech models in the background after setup; add `--no-local-transcription` to skip that.

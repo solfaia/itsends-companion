@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 'use strict';
+// The speech tools use Microsoft's onnxruntime and Hugging Face's library. Both send usage data unless this is set before
+// they load. Every program the companion starts inherits it; the Python files set it again for themselves.
+process.env.ORT_DISABLE_TELEMETRY = '1'; process.env.HF_HUB_DISABLE_TELEMETRY = '1';
 
 /**
  * itsends companion - CLI and MCP server. Open source, Apache-2.0.

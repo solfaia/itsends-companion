@@ -1,5 +1,6 @@
 """Explicit local installation. Public package/model downloads only, never provider keys."""
 import os,sys,json,hashlib,subprocess,urllib.request,venv
+os.environ['ORT_DISABLE_TELEMETRY'] = os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'  # before any speech library loads: no usage data to Microsoft or Hugging Face
 from pathlib import Path
 MANIFEST=json.loads((Path(__file__).parent/'runtime.json').read_text())
 def setup(root):

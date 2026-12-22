@@ -22,8 +22,8 @@ var require_interopRequireDefault = __commonJS({
 // node_modules/core-js/modules/_global.js
 var require_global = __commonJS({
   "node_modules/core-js/modules/_global.js"(exports2, module2) {
-    var global = module2.exports = typeof window != "undefined" && window.Math == Math ? window : typeof self != "undefined" && self.Math == Math ? self : Function("return this")();
-    if (typeof __g == "number") __g = global;
+    var global2 = module2.exports = typeof window != "undefined" && window.Math == Math ? window : typeof self != "undefined" && self.Math == Math ? self : Function("return this")();
+    if (typeof __g == "number") __g = global2;
   }
 });
 
@@ -199,9 +199,9 @@ var require_library = __commonJS({
 var require_shared = __commonJS({
   "node_modules/core-js/modules/_shared.js"(exports2, module2) {
     var core = require_core();
-    var global = require_global();
+    var global2 = require_global();
     var SHARED = "__core-js_shared__";
-    var store = global[SHARED] || (global[SHARED] = {});
+    var store = global2[SHARED] || (global2[SHARED] = {});
     (module2.exports = function(key, value) {
       return store[key] || (store[key] = value !== void 0 ? value : {});
     })("versions", []).push({
@@ -222,7 +222,7 @@ var require_function_to_string = __commonJS({
 // node_modules/core-js/modules/_redefine.js
 var require_redefine = __commonJS({
   "node_modules/core-js/modules/_redefine.js"(exports2, module2) {
-    var global = require_global();
+    var global2 = require_global();
     var hide = require_hide();
     var has = require_has();
     var SRC = require_uid()("src");
@@ -237,7 +237,7 @@ var require_redefine = __commonJS({
       if (isFunction) has(val, "name") || hide(val, "name", key);
       if (O[key] === val) return;
       if (isFunction) has(val, SRC) || hide(val, SRC, O[key] ? "" + O[key] : TPL.join(String(key)));
-      if (O === global) {
+      if (O === global2) {
         O[key] = val;
       } else if (!safe) {
         delete O[key];
@@ -294,7 +294,7 @@ var require_ctx = __commonJS({
 // node_modules/core-js/modules/_export.js
 var require_export = __commonJS({
   "node_modules/core-js/modules/_export.js"(exports2, module2) {
-    var global = require_global();
+    var global2 = require_global();
     var core = require_core();
     var hide = require_hide();
     var redefine = require_redefine();
@@ -306,7 +306,7 @@ var require_export = __commonJS({
       var IS_STATIC = type & $export.S;
       var IS_PROTO = type & $export.P;
       var IS_BIND = type & $export.B;
-      var target = IS_GLOBAL ? global : IS_STATIC ? global[name] || (global[name] = {}) : (global[name] || {})[PROTOTYPE];
+      var target = IS_GLOBAL ? global2 : IS_STATIC ? global2[name] || (global2[name] = {}) : (global2[name] || {})[PROTOTYPE];
       var exports3 = IS_GLOBAL ? core : core[name] || (core[name] = {});
       var expProto = exports3[PROTOTYPE] || (exports3[PROTOTYPE] = {});
       var key, own, out, exp;
@@ -314,13 +314,13 @@ var require_export = __commonJS({
       for (key in source) {
         own = !IS_FORCED && target && target[key] !== void 0;
         out = (own ? target : source)[key];
-        exp = IS_BIND && own ? ctx(out, global) : IS_PROTO && typeof out == "function" ? ctx(Function.call, out) : out;
+        exp = IS_BIND && own ? ctx(out, global2) : IS_PROTO && typeof out == "function" ? ctx(Function.call, out) : out;
         if (target) redefine(target, key, out, type & $export.U);
         if (exports3[key] != out) hide(exports3, key, exp);
         if (IS_PROTO && expProto[key] != out) expProto[key] = out;
       }
     };
-    global.core = core;
+    global2.core = core;
     $export.F = 1;
     $export.G = 2;
     $export.S = 4;
@@ -681,8 +681,8 @@ var require_es6_regexp_replace = __commonJS({
           var S = String(this);
           var functionalReplace = typeof replaceValue === "function";
           if (!functionalReplace) replaceValue = String(replaceValue);
-          var global = rx.global;
-          if (global) {
+          var global2 = rx.global;
+          if (global2) {
             var fullUnicode = rx.unicode;
             rx.lastIndex = 0;
           }
@@ -691,7 +691,7 @@ var require_es6_regexp_replace = __commonJS({
             var result = regExpExec(rx, S);
             if (result === null) break;
             results.push(result);
-            if (!global) break;
+            if (!global2) break;
             var matchStr = String(result[0]);
             if (matchStr === "") rx.lastIndex = advanceStringIndex(S, toLength(rx.lastIndex), fullUnicode);
           }
@@ -1026,12 +1026,12 @@ var require_is_regexp = __commonJS({
 var require_set_species = __commonJS({
   "node_modules/core-js/modules/_set-species.js"(exports2, module2) {
     "use strict";
-    var global = require_global();
+    var global2 = require_global();
     var dP = require_object_dp();
     var DESCRIPTORS = require_descriptors();
     var SPECIES = require_wks()("species");
     module2.exports = function(KEY) {
-      var C = global[KEY];
+      var C = global2[KEY];
       if (DESCRIPTORS && C && !C[SPECIES]) dP.f(C, SPECIES, {
         configurable: true,
         get: function() {
@@ -1045,13 +1045,13 @@ var require_set_species = __commonJS({
 // node_modules/core-js/modules/es6.regexp.constructor.js
 var require_es6_regexp_constructor = __commonJS({
   "node_modules/core-js/modules/es6.regexp.constructor.js"() {
-    var global = require_global();
+    var global2 = require_global();
     var inheritIfRequired = require_inherit_if_required();
     var dP = require_object_dp().f;
     var gOPN = require_object_gopn().f;
     var isRegExp = require_is_regexp();
     var $flags = require_flags();
-    var $RegExp = global.RegExp;
+    var $RegExp = global2.RegExp;
     var Base = $RegExp;
     var proto = $RegExp.prototype;
     var re1 = /a/g;
@@ -1085,7 +1085,7 @@ var require_es6_regexp_constructor = __commonJS({
       for (keys = gOPN(Base), i = 0; keys.length > i; ) proxy(keys[i++]);
       proto.constructor = $RegExp;
       $RegExp.prototype = proto;
-      require_redefine()(global, "RegExp", $RegExp);
+      require_redefine()(global2, "RegExp", $RegExp);
     }
     var proxy;
     var keys;
@@ -1896,6 +1896,253 @@ var require_es6_regexp_split = __commonJS({
   }
 });
 
+// node_modules/punycode/punycode.js
+var require_punycode = __commonJS({
+  "node_modules/punycode/punycode.js"(exports2, module2) {
+    /*! https://mths.be/punycode v1.4.1 by @mathias */
+    (function(root) {
+      var freeExports = typeof exports2 == "object" && exports2 && !exports2.nodeType && exports2;
+      var freeModule = typeof module2 == "object" && module2 && !module2.nodeType && module2;
+      var freeGlobal = typeof global == "object" && global;
+      if (freeGlobal.global === freeGlobal || freeGlobal.window === freeGlobal || freeGlobal.self === freeGlobal) {
+        root = freeGlobal;
+      }
+      var punycode, maxInt = 2147483647, base = 36, tMin = 1, tMax = 26, skew = 38, damp = 700, initialBias = 72, initialN = 128, delimiter = "-", regexPunycode = /^xn--/, regexNonASCII = /[^\x20-\x7E]/, regexSeparators = /[\x2E\u3002\uFF0E\uFF61]/g, errors = {
+        "overflow": "Overflow: input needs wider integers to process",
+        "not-basic": "Illegal input >= 0x80 (not a basic code point)",
+        "invalid-input": "Invalid input"
+      }, baseMinusTMin = base - tMin, floor = Math.floor, stringFromCharCode = String.fromCharCode, key;
+      function error(type) {
+        throw new RangeError(errors[type]);
+      }
+      function map(array, fn) {
+        var length = array.length;
+        var result = [];
+        while (length--) {
+          result[length] = fn(array[length]);
+        }
+        return result;
+      }
+      function mapDomain(string, fn) {
+        var parts = string.split("@");
+        var result = "";
+        if (parts.length > 1) {
+          result = parts[0] + "@";
+          string = parts[1];
+        }
+        string = string.replace(regexSeparators, ".");
+        var labels = string.split(".");
+        var encoded = map(labels, fn).join(".");
+        return result + encoded;
+      }
+      function ucs2decode(string) {
+        var output = [], counter = 0, length = string.length, value, extra;
+        while (counter < length) {
+          value = string.charCodeAt(counter++);
+          if (value >= 55296 && value <= 56319 && counter < length) {
+            extra = string.charCodeAt(counter++);
+            if ((extra & 64512) == 56320) {
+              output.push(((value & 1023) << 10) + (extra & 1023) + 65536);
+            } else {
+              output.push(value);
+              counter--;
+            }
+          } else {
+            output.push(value);
+          }
+        }
+        return output;
+      }
+      function ucs2encode(array) {
+        return map(array, function(value) {
+          var output = "";
+          if (value > 65535) {
+            value -= 65536;
+            output += stringFromCharCode(value >>> 10 & 1023 | 55296);
+            value = 56320 | value & 1023;
+          }
+          output += stringFromCharCode(value);
+          return output;
+        }).join("");
+      }
+      function basicToDigit(codePoint) {
+        if (codePoint - 48 < 10) {
+          return codePoint - 22;
+        }
+        if (codePoint - 65 < 26) {
+          return codePoint - 65;
+        }
+        if (codePoint - 97 < 26) {
+          return codePoint - 97;
+        }
+        return base;
+      }
+      function digitToBasic(digit, flag) {
+        return digit + 22 + 75 * (digit < 26) - ((flag != 0) << 5);
+      }
+      function adapt(delta, numPoints, firstTime) {
+        var k = 0;
+        delta = firstTime ? floor(delta / damp) : delta >> 1;
+        delta += floor(delta / numPoints);
+        for (; delta > baseMinusTMin * tMax >> 1; k += base) {
+          delta = floor(delta / baseMinusTMin);
+        }
+        return floor(k + (baseMinusTMin + 1) * delta / (delta + skew));
+      }
+      function decode(input) {
+        var output = [], inputLength = input.length, out, i = 0, n = initialN, bias = initialBias, basic, j, index, oldi, w, k, digit, t, baseMinusT;
+        basic = input.lastIndexOf(delimiter);
+        if (basic < 0) {
+          basic = 0;
+        }
+        for (j = 0; j < basic; ++j) {
+          if (input.charCodeAt(j) >= 128) {
+            error("not-basic");
+          }
+          output.push(input.charCodeAt(j));
+        }
+        for (index = basic > 0 ? basic + 1 : 0; index < inputLength; ) {
+          for (oldi = i, w = 1, k = base; ; k += base) {
+            if (index >= inputLength) {
+              error("invalid-input");
+            }
+            digit = basicToDigit(input.charCodeAt(index++));
+            if (digit >= base || digit > floor((maxInt - i) / w)) {
+              error("overflow");
+            }
+            i += digit * w;
+            t = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
+            if (digit < t) {
+              break;
+            }
+            baseMinusT = base - t;
+            if (w > floor(maxInt / baseMinusT)) {
+              error("overflow");
+            }
+            w *= baseMinusT;
+          }
+          out = output.length + 1;
+          bias = adapt(i - oldi, out, oldi == 0);
+          if (floor(i / out) > maxInt - n) {
+            error("overflow");
+          }
+          n += floor(i / out);
+          i %= out;
+          output.splice(i++, 0, n);
+        }
+        return ucs2encode(output);
+      }
+      function encode(input) {
+        var n, delta, handledCPCount, basicLength, bias, j, m, q, k, t, currentValue, output = [], inputLength, handledCPCountPlusOne, baseMinusT, qMinusT;
+        input = ucs2decode(input);
+        inputLength = input.length;
+        n = initialN;
+        delta = 0;
+        bias = initialBias;
+        for (j = 0; j < inputLength; ++j) {
+          currentValue = input[j];
+          if (currentValue < 128) {
+            output.push(stringFromCharCode(currentValue));
+          }
+        }
+        handledCPCount = basicLength = output.length;
+        if (basicLength) {
+          output.push(delimiter);
+        }
+        while (handledCPCount < inputLength) {
+          for (m = maxInt, j = 0; j < inputLength; ++j) {
+            currentValue = input[j];
+            if (currentValue >= n && currentValue < m) {
+              m = currentValue;
+            }
+          }
+          handledCPCountPlusOne = handledCPCount + 1;
+          if (m - n > floor((maxInt - delta) / handledCPCountPlusOne)) {
+            error("overflow");
+          }
+          delta += (m - n) * handledCPCountPlusOne;
+          n = m;
+          for (j = 0; j < inputLength; ++j) {
+            currentValue = input[j];
+            if (currentValue < n && ++delta > maxInt) {
+              error("overflow");
+            }
+            if (currentValue == n) {
+              for (q = delta, k = base; ; k += base) {
+                t = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
+                if (q < t) {
+                  break;
+                }
+                qMinusT = q - t;
+                baseMinusT = base - t;
+                output.push(
+                  stringFromCharCode(digitToBasic(t + qMinusT % baseMinusT, 0))
+                );
+                q = floor(qMinusT / baseMinusT);
+              }
+              output.push(stringFromCharCode(digitToBasic(q, 0)));
+              bias = adapt(delta, handledCPCountPlusOne, handledCPCount == basicLength);
+              delta = 0;
+              ++handledCPCount;
+            }
+          }
+          ++delta;
+          ++n;
+        }
+        return output.join("");
+      }
+      function toUnicode(input) {
+        return mapDomain(input, function(string) {
+          return regexPunycode.test(string) ? decode(string.slice(4).toLowerCase()) : string;
+        });
+      }
+      function toASCII(input) {
+        return mapDomain(input, function(string) {
+          return regexNonASCII.test(string) ? "xn--" + encode(string) : string;
+        });
+      }
+      punycode = {
+        /**
+         * A string representing the current Punycode.js version number.
+         * @memberOf punycode
+         * @type String
+         */
+        "version": "1.4.1",
+        /**
+         * An object of methods to convert from JavaScript's internal character
+         * representation (UCS-2) to Unicode code points, and back.
+         * @see <https://mathiasbynens.be/notes/javascript-encoding>
+         * @memberOf punycode
+         * @type Object
+         */
+        "ucs2": {
+          "decode": ucs2decode,
+          "encode": ucs2encode
+        },
+        "decode": decode,
+        "encode": encode,
+        "toASCII": toASCII,
+        "toUnicode": toUnicode
+      };
+      if (typeof define == "function" && typeof define.amd == "object" && define.amd) {
+        define("punycode", function() {
+          return punycode;
+        });
+      } else if (freeExports && freeModule) {
+        if (module2.exports == freeExports) {
+          freeModule.exports = punycode;
+        } else {
+          for (key in punycode) {
+            punycode.hasOwnProperty(key) && (freeExports[key] = punycode[key]);
+          }
+        }
+      } else {
+        root.punycode = punycode;
+      }
+    })(exports2);
+  }
+});
+
 // node_modules/twitter-text/dist/regexp/validAsciiDomain.js
 var require_validAsciiDomain = __commonJS({
   "node_modules/twitter-text/dist/regexp/validAsciiDomain.js"(exports2, module2) {
@@ -1935,7 +2182,7 @@ var require_idna = __commonJS({
     exports2["default"] = void 0;
     require_es6_regexp_split();
     require_es6_regexp_match();
-    var _punycode = _interopRequireDefault(require("punycode"));
+    var _punycode = _interopRequireDefault(require_punycode());
     var _validAsciiDomain = _interopRequireDefault(require_validAsciiDomain());
     var MAX_DOMAIN_LABEL_LENGTH = 63;
     var PUNYCODE_ENCODED_DOMAIN_PREFIX = "xn--";
@@ -2697,13 +2944,13 @@ var require_es6_regexp_to_string = __commonJS({
     var DESCRIPTORS = require_descriptors();
     var TO_STRING = "toString";
     var $toString = /./[TO_STRING];
-    var define = function(fn) {
+    var define2 = function(fn) {
       require_redefine()(RegExp.prototype, TO_STRING, fn, true);
     };
     if (require_fails()(function() {
       return $toString.call({ source: "a", flags: "b" }) != "/a/b";
     })) {
-      define(function toString() {
+      define2(function toString() {
         var R = anObject(this);
         return "/".concat(
           R.source,
@@ -2712,7 +2959,7 @@ var require_es6_regexp_to_string = __commonJS({
         );
       });
     } else if ($toString.name != TO_STRING) {
-      define(function toString() {
+      define2(function toString() {
         return $toString.call(this);
       });
     }
@@ -4051,7 +4298,7 @@ var require_web_dom_iterable = __commonJS({
     var $iterators = require_es6_array_iterator();
     var getKeys = require_object_keys();
     var redefine = require_redefine();
-    var global = require_global();
+    var global2 = require_global();
     var hide = require_hide();
     var Iterators = require_iterators();
     var wks = require_wks();
@@ -4097,7 +4344,7 @@ var require_web_dom_iterable = __commonJS({
     for (collections = getKeys(DOMIterables), i = 0; i < collections.length; i++) {
       NAME = collections[i];
       explicit = DOMIterables[NAME];
-      Collection = global[NAME];
+      Collection = global2[NAME];
       proto = Collection && Collection.prototype;
       if (proto) {
         if (!proto[ITERATOR]) hide(proto, ITERATOR, ArrayValues);
@@ -4760,13 +5007,13 @@ var require_wks_ext = __commonJS({
 // node_modules/core-js/modules/_wks-define.js
 var require_wks_define = __commonJS({
   "node_modules/core-js/modules/_wks-define.js"(exports2, module2) {
-    var global = require_global();
+    var global2 = require_global();
     var core = require_core();
     var LIBRARY = require_library();
     var wksExt = require_wks_ext();
     var defineProperty = require_object_dp().f;
     module2.exports = function(name) {
-      var $Symbol = core.Symbol || (core.Symbol = LIBRARY ? {} : global.Symbol || {});
+      var $Symbol = core.Symbol || (core.Symbol = LIBRARY ? {} : global2.Symbol || {});
       if (name.charAt(0) != "_" && !(name in $Symbol)) defineProperty($Symbol, name, { value: wksExt.f(name) });
     };
   }
@@ -4817,7 +5064,7 @@ var require_object_gopn_ext = __commonJS({
 var require_es6_symbol = __commonJS({
   "node_modules/core-js/modules/es6.symbol.js"() {
     "use strict";
-    var global = require_global();
+    var global2 = require_global();
     var has = require_has();
     var DESCRIPTORS = require_descriptors();
     var $export = require_export();
@@ -4847,8 +5094,8 @@ var require_es6_symbol = __commonJS({
     var gOPD = $GOPD.f;
     var dP = $DP.f;
     var gOPN = gOPNExt.f;
-    var $Symbol = global.Symbol;
-    var $JSON = global.JSON;
+    var $Symbol = global2.Symbol;
+    var $JSON = global2.JSON;
     var _stringify = $JSON && $JSON.stringify;
     var PROTOTYPE = "prototype";
     var HIDDEN = wks("_hidden");
@@ -4859,7 +5106,7 @@ var require_es6_symbol = __commonJS({
     var OPSymbols = shared("op-symbols");
     var ObjectProto = Object[PROTOTYPE];
     var USE_NATIVE = typeof $Symbol == "function" && !!$GOPS.f;
-    var QObject = global.QObject;
+    var QObject = global2.QObject;
     var setter = !QObject || !QObject[PROTOTYPE] || !QObject[PROTOTYPE].findChild;
     var setSymbolDesc = DESCRIPTORS && $fails(function() {
       return _create(dP({}, "a", {
@@ -5042,7 +5289,7 @@ var require_es6_symbol = __commonJS({
     $Symbol[PROTOTYPE][TO_PRIMITIVE] || require_hide()($Symbol[PROTOTYPE], TO_PRIMITIVE, $Symbol[PROTOTYPE].valueOf);
     setToStringTag($Symbol, "Symbol");
     setToStringTag(Math, "Math", true);
-    setToStringTag(global.JSON, "JSON", true);
+    setToStringTag(global2.JSON, "JSON", true);
   }
 });
 

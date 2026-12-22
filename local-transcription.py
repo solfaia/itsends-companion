@@ -1,5 +1,6 @@
 """Opt-in on-device saved-media transcription. Never calls an audio API."""
 import argparse, json, os
+os.environ['ORT_DISABLE_TELEMETRY'] = os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'  # before any speech library loads: no usage data to Microsoft or Hugging Face
 from pathlib import Path
 p = argparse.ArgumentParser()
 p.add_argument('--model', default='base')

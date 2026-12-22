@@ -15,6 +15,7 @@ Lines chain one after another with `gap` (seconds of silence), unless a cue has 
 Output: 24 kHz mono WAV + cues [{id, start, end, text, speaker, voice}] with the real spoken times.
 """
 import argparse, json, os, re, subprocess, sys, hashlib
+os.environ['ORT_DISABLE_TELEMETRY'] = os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'  # before any speech library loads: no usage data to Microsoft or Hugging Face
 from pathlib import Path
 import numpy as np, soundfile as sf
 

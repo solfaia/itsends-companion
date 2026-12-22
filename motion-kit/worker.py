@@ -1,5 +1,6 @@
 """Local worker entry point; all inputs are data, never module/shell names."""
 import json,os,sys,traceback
+os.environ['ORT_DISABLE_TELEMETRY'] = os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'  # before any speech library loads: no usage data to Microsoft or Hugging Face
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 
