@@ -36,8 +36,8 @@ npx -y itsends setup --for codex
   companion downloads speech models in the background after setup; add `--no-local-transcription` to skip that.
 - **Your own tools are optional.** If you put a file `private-tools.cjs` in `~/.itsends`, its tools appear next to the
   built-in ones. The companion never creates or downloads that file.
-- **Finished work is easy to find.** Clips of your own videos and finished films go to the folder `itsends` in your home folder.
-  A folder with that name that is already yours is left alone.
+- **Your files are easy to find.** Recordings, clips and films go to the folder `itsends` in your home folder, sorted by kind and
+  date. It is added to Finder's Favorites or Windows' Quick access once. A folder with that name that is already yours is left alone.
 - **What you allow is what it can do.** Each key has its own permissions, and you can remove it in itsends at any time.
 - **It checks which apps start an outdated copy** once a day and repairs that entry when it is safe. It keeps a backup of
   the settings file first. Set `ITSENDS_HOST_CHECK=off` to turn it off.

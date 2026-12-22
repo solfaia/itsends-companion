@@ -71,6 +71,7 @@ Ranking fuses three lists with reciprocal rank fusion (k = 60):
 | **meaning** | Vectorize: the query is embedded with bge-m3 and the 60 nearest 30–60 s windows are fetched in the workspace's namespace (cosine ≥ 0.5, `MEETINGS_VECTOR_MIN_SCORE`). A hit counts only if D1 confirms that window for this workspace. |
 
 Each candidate has:
+- `takeId` when it was recorded: `open_itsends_folder {takeId}` finds its files on the computer ([FILE_ORGANIZATION.md](FILE_ORGANIZATION.md));
 - `transcriptId`, `title`, `kind`, `date`, `durationSeconds`, `language`, `people`;
 - `score` (0–1, relative to a top hit in every list) and `matchedBy`;
 - `summary` (≤ 480 characters) and `topics` (≤ 6);

@@ -478,13 +478,16 @@ Optional speedy mode needs exact connected accounts, configured HH:MM slots, ten
 
 See [the complete automation guide](./docs/CLIP_AUTOMATION.md) for installation, schema/timebases, style overrides, limitations and recovery. Restart MCP for tool discovery.
 
-## Where people find their clips and films (0.87.0)
+## Where people find their recordings, clips and films (0.88.0)
 
-Clips of the person's own videos and finished films go to a visible folder on their computer: `itsends` in the home folder, with `Clips` and `Films`. `prepare_video_clips` returns `folderPath`; a finished `render_film` job returns `result.savedTo` with `folderPath`, `files` and `howToFind`. Tell the person that place in plain words. Give the film a short plain `title` in `render_film`; it becomes the file name. If `savedTo` is missing, the film is finished and at `result.path`; say so and, if `savedToError` is there, why.
+Everything is in one visible folder on the person's computer: `itsends` in the home folder, with `Meetings`, `Demos`, `Reactions` (recordings made in the browser), `Clips` and `Films`. The rule for names and ids is in [FILE_ORGANIZATION.md](docs/FILE_ORGANIZATION.md). `prepare_video_clips` returns `folderPath`; a finished `render_film` job returns `result.savedTo` with `folderPath`, `files` and `howToFind`. Tell the person that place in plain words. Give the film a short plain `title` in `render_film`; it becomes the file name. If `savedTo` is missing, the film is finished and at `result.path`; say so and, if `savedToError` is there, why.
 
-- "Where are my clips?" → `open_itsends_folder {which:"clips"}` opens it. `{open:false}` only returns the path.
-- "I want it always in view" → `open_itsends_folder {forSidebar:true}` shows the folder selected; then read them `howToKeep` (Mac: drag it into Favorites; Windows: right-click → Pin to Quick access). Apps cannot do that step for them.
-- A clip folder the person chose with `set_local_clip_storage` comes first. Interview recordings keep Studio Clips. A person's own folder called itsends is never used; then it is `itsends files`.
+- "Where are my clips?" → `open_itsends_folder {which:"clips"}` opens it. `{open:false}` only returns the path; `{list:true}` adds the newest entries of each kind.
+- "Find the video where Anna talked about prices" → `search_meeting_transcripts`, then `open_itsends_folder {takeId}` with the result's `takeId`. It returns `recordingPath` and `clipPaths`.
+- "I want it always in view" → `open_itsends_folder {forSidebar:true}`. `inSidebar` says `added` or `already`; with `failed` or `manual`, read them `howToKeep`.
+- "Keep it on my external drive" → `move_itsends_folder {folderPath}` with the place they named. Read back `message`. If `earlierFiles` is there, the old files stayed; the person can drag them over. Never delete them yourself.
+- Something about folders or local tools fails → `check_companion_setup`; its `itsendsFolder` says `ok`, `moved` (already repaired), `disk-away`, `not-created` or `not-possible`.
+- A clip folder the person chose with `set_local_clip_storage` comes first. A person's own folder called itsends is never used; then it is `itsends files`.
 - On a customer's cloud computer there is no visible folder: upload finished files to the Library.
 
 ## Finished-clip destination (0.28.2)

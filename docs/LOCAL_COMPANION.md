@@ -82,21 +82,33 @@ The companion now includes a renderer and saved-take draft queue. After setup, r
 
 The same companion sets itself up on the Linux computer that comes with a Claude Code, Codex or Grok plan (`itsends cloud-setup`), using the customer's plan instead of itsends compute: [itsends on the customer's own AI cloud computer](CUSTOMER_CLOUD.md).
 
-## Finished clips and films: the itsends folder (companion 0.87.0)
+## The itsends folder: recordings, clips and films (companion 0.88.0)
 
-Clips of your own videos and finished films go to one folder that is easy to find: **itsends** in your home folder, with **Clips** and **Films** inside. The companion makes it by itself.
+Everything itsends saves on your computer goes to one folder: **itsends** in your home folder. It is sorted by itself:
 
-- **Mac:** Finder → menu Go → Home → itsends. To always see it on the left, drag the folder into **Favorites**.
-- **Windows:** File Explorer → click the address bar, type `%USERPROFILE%`, press Enter → itsends. To always see it on the left, right-click the folder and choose **Pin to Quick access**.
+- **Meetings**, **Demos** and **Reactions**: each recording has its own folder with date, time and people or title, for example `Meetings/2026-12-22 14.30 · Maria & Anna · recording_…`.
+- **Clips**: the short, captioned pieces cut from a recording or from a video of yours.
+- **Films**: whole videos that itsends made for you, for example `Films/2026-12-22 · Opening day/Opening day.mp4`.
+
+**Recording in the browser:** the first time you press Record, choose the itsends folder and "Allow on every visit". After that no meeting, demo or reaction asks again. A browser may only write into a folder you chose, so this one step can't be skipped. If you used another folder before, Record offers the itsends folder once, and you can keep yours.
+
+**Finding it:** the companion puts the folder in Finder's **Favorites** or in Windows' **Quick access** once. If you take it out, it stays out. By hand:
+
+- **Mac:** Finder → menu Go → Home → itsends, and drag it into **Favorites**.
+- **Windows:** File Explorer → click the address bar, type `%USERPROFILE%`, press Enter → right-click itsends → **Pin to Quick access**.
 - Or say to your assistant: "Open my itsends folder" (`open_itsends_folder`), or run `itsends open-folder`.
 
-Each finished film gets its own folder with the date and its name, for example `Films/2026-12-22 Opening day/Opening day.mp4`. A new film never replaces an earlier one.
+**Finding one recording:** ask your assistant about something that was said. It finds the moment in Knowledge and opens the recording on your computer, also after you renamed its folder. How the two places fit together: [FILE_ORGANIZATION.md](FILE_ORGANIZATION.md).
 
-What stays the same: a clip folder you chose yourself is still used, interview recordings keep their clips in **Studio Clips** next to the recordings, and older files are not moved. If you already have a folder called itsends with your own files in it, the companion leaves it alone and uses `itsends files`. On your AI plan's cloud computer there is no such folder; finished files go to the Library.
+**Moving it:** say "Move my itsends folder to my external drive" (`move_itsends_folder`), or run `itsends move-folder --to /path`. On the same disk everything moves at once. To another disk new files go there, and you drag the earlier ones over when you like; nothing is deleted. If you moved the folder yourself to the Desktop, Documents, Movies, Downloads or Pictures, or renamed it, itsends finds it again. If the drive isn't connected, new files go to your home folder until it is back. The browser asks once more after a move.
+
+**Something wrong?** Run `itsends doctor`, or ask your assistant to check itsends. It says where the folder is and remembers a new place.
+
+What stays the same: a clip folder you chose yourself is still used, recordings in any other folder keep their clips in **Studio Clips** next to them, and older files are not moved. If you already have a folder called itsends with your own files in it, the companion leaves it alone and uses `itsends files`. On your AI plan's cloud computer there is no such folder; finished files go to the Library.
 
 ## Local clip folder (companion 0.28.2)
 
-Finished clip packages have their own destination, separate from the browser's raw-recording folder. The default is `Studio Clips` inside the recordings root watched by the companion. In **Clips → Connect local companion**, select that same recordings folder once. **Local clip folder** then shows the full absolute destination even when the queue is empty, with Copy path, Open in Finder (Open folder on other systems), and Change folder. Change folder offers a native Finder chooser on macOS or an existing absolute writable path. Use default folder resets it. Open in Finder creates the default Studio Clips folder if it has not been used yet; drag it into Finder Favorites for quick access.
+Finished clip packages have their own destination, separate from the browser's raw-recording folder. The default is **Clips** in the itsends folder, or `Studio Clips` inside another recordings root watched by the companion. In **Clips → Connect local companion**, select that same recordings folder once. **Local clip folder** then shows the full absolute destination even when the queue is empty, with Copy path, Open in Finder (Open folder on other systems), and Change folder. Change folder offers a native Finder chooser on macOS or an existing absolute writable path. Use default folder resets it. Open in Finder creates the default Studio Clips folder if it has not been used yet; drag it into Finder Favorites for quick access.
 
 The preference is private to this API/tenant on this computer. Other tenants keep their own settings. Future processing jobs capture their destination at startup; a change during rendering does not redirect that job. Existing clip packages are never moved, and raw recording permissions/folders are unchanged. Keep your chosen disk mounted and writable. Another computer needs its own setting.
 
