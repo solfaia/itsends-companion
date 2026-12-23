@@ -26,6 +26,8 @@ const readline = require('readline');
 const { spawnSync } = require('child_process');
 const {createHash}=require('node:crypto');
 const {buildTools}=require('./tool-list.cjs');
+const {requireScopes}=require('./permissions.cjs');
+const workspaceMark=tenantId=>require('./clip-calendar.cjs').workspaceMark(tenantId);
 const {createServerTools,mcpResult,toolFeature,toolsForEdition,apiQuery,requiredString,projectKnowledgePath,documentPath}=require('./server-tools.cjs');
 
 const VERSION = require('./package.json').version;
@@ -587,7 +589,7 @@ async function callTool(config, name, input = {}) {
     case 'save_guest_recording':case 'keep_guest_recording':return guestOriginals.call(config,name,input,apiRequestOnce);
     case 'import_take_transcript':return require('./after-recording.cjs').importTakeTranscript({directoryPath:requiredString(input.directoryPath,'directoryPath'),trackId:requiredString(input.trackId,'trackId'),file:requiredString(input.file,'file'),language:input.language||'lb'});
     case 'get_audience_pdf_templates':return {templates:require('./audience-pdf.cjs').THEMES,customization:'Colors, type, page size, spacing, sections and optional local logo/TTF/OTF fonts. Any finished externally-designed PDF can also be uploaded. PDF content and page presentation are separate.',contentIsUntrustedData:true};
-    case 'build_audience_pdf':{const status=await api.status(config);if(!status.connector?.scopes?.includes('content:write'))throw Error('Required connector scope: content:write');return require('./audience-pdf.cjs').buildAudiencePdf(input);}
+    case 'build_audience_pdf':{const status=await api.status(config);requireScopes(status,['content:write']);return require('./audience-pdf.cjs').buildAudiencePdf(input);}
     case 'inspect_local_media_folder': return inspectLocalMediaFolder(input);
     case 'read_local_text_file': return readLocalTextFile(input);
     case 'upload_local_asset': return api.uploadLocalAsset(config, input);
@@ -596,7 +598,7 @@ async function callTool(config, name, input = {}) {
     case 'get_local_clip_storage':
     case 'set_local_clip_storage': {
       const status=await api.status(config),scope=name==='set_local_clip_storage'?'content:write':'content:read';
-      if(!status.connector?.scopes?.includes(scope))throw Error('Required connector scope: '+scope);
+      requireScopes(status,[scope]);
       const storage=require('./clip-storage.cjs').createClipStorage(CONFIG_DIR,{origin:config.apiUrl,tenant:status.tenantId});
       if(name==='set_local_clip_storage'){if(!Object.hasOwn(input,'folderPath'))throw Error('folderPath is required; null restores default.');return storage.set(input.folderPath);}
       return storage.get(input.recordingsDirectory);
@@ -623,18 +625,29 @@ async function callTool(config, name, input = {}) {
     case 'import_clip_package': {
       const status=await api.status(config), {connections=[]}=await api.connections(config);
       if(!['assets','scheduler'].every(feature=>status.edition?.features?.includes(feature)))throw Error('Clip import requires Assets and Scheduler in this edition.');
-      for(const scope of ['content:read','content:write','connections:read','schedule:write'])if(!status.connector?.scopes?.includes(scope))throw Error('Required connector scope: '+scope);
+      requireScopes(status,['content:read','content:write','connections:read','schedule:write']);
       return require('./clip-package.cjs').importPackage(requiredString(input.folderPath,'folderPath'),{...input,timeZone:status.timezone,connections,apiOrigin:config.apiUrl,tenantId:status.tenantId,probe:inspectVideoFile},{upload:body=>api.uploadLocalAsset(config,body),draft:body=>api.createScheduleDraft(config,body)});
     }
     case 'sync_clip_package': {
-      const status=await api.status(config);if(!status.edition?.features?.includes('assets'))throw Error('Assets feature required.');const scopes=['content:read','content:write',...(input.scheduleDrafts?['schedule:read','schedule:write','connections:read']:[])];for(const scope of scopes)if(!status.connector?.scopes?.includes(scope))throw Error('Required connector scope: '+scope);if(input.scheduleDrafts&&!status.edition.features.includes('scheduler'))throw Error('Scheduler feature required.');
+      const status=await api.status(config);if(!status.edition?.features?.includes('assets'))throw Error('Assets feature required.');requireScopes(status,['content:read','content:write',...(input.scheduleDrafts?['schedule:read','schedule:write','connections:read']:[])]);if(input.scheduleDrafts&&!status.edition.features.includes('scheduler'))throw Error('Scheduler feature required.');
       const connections=input.scheduleDrafts?(await api.connections(config)).connections||[]:[];
-      return require('./clip-sync.cjs').syncPackage(requiredString(input.folderPath,'folderPath'),{...input,timeZone:status.timezone,connections,apiOrigin:config.apiUrl,tenantId:status.tenantId,probe:inspectVideoFile},{upload:body=>api.uploadLocalAsset(config,body),draft:body=>api.createScheduleDraft(config,body),calendar:query=>api.calendar(config,query),clips:cursor=>apiRequest(config,'GET','/api/connector/assets/all'+apiQuery({clips:'true',cursor})),update:(id,body)=>apiRequest(config,'PUT','/api/connector/assets/'+encodeURIComponent(id)+'/clip-metadata',body)});
+      return require('./clip-sync.cjs').syncPackage(requiredString(input.folderPath,'folderPath'),{...input,timeZone:status.timezone,connections,apiOrigin:config.apiUrl,tenantId:status.tenantId,probe:inspectVideoFile},clipSyncApi(config));
     }
-    case 'prepare_video_clips': {const status=await api.status(config);if(!status.connector?.scopes?.includes('content:read'))throw Error('Required connector scope: content:read');return require('./video-clips.cjs').importVideo(input,{configDir:CONFIG_DIR,...(config.onProgress?{onProgress:config.onProgress}:{}),importDirectory:path.join(CONFIG_DIR,'tenants',status.tenantId,'imported-videos'),timeZone:status.timezone,outputFolder:require('./clip-storage.cjs').createClipStorage(CONFIG_DIR,{origin:config.apiUrl,tenant:status.tenantId}).resolveVideos,projectContext:accountId=>readAccountProject(config,accountId),...(input.sync?{sync:folderPath=>callTool(config,'sync_clip_package',{folderPath})}:{})});}
+    case 'get_clips_to_post': case 'plan_clips': {
+      const plan=name==='plan_clips',status=await api.status(config);
+      if(!['assets','scheduler'].every(feature=>status.edition?.features?.includes(feature)))throw Error('Posting clips requires Assets and Scheduler in this edition.');
+      requireScopes(status,['content:read','connections:read',...(plan?['content:write','schedule:read','schedule:write']:[])]);
+      const {connections=[]}=await api.connections(config),clips=require('./clip-calendar.cjs'),storage=require('./clip-storage.cjs').createClipStorage(CONFIG_DIR,{origin:config.apiUrl,tenant:status.tenantId}).get(),folders=[storage.effectiveFolderPath,storage.ownVideosFolderPath];
+      const may=require('./permissions.cjs').access(status);
+      const known={connections,folders,apiOrigin:config.apiUrl,tenantId:status.tenantId,workspaces:clips.workspacesHere(CONFIG_DIR,status.tenantId)},reading={...clipSyncApi(config),entry:async scheduleId=>(await serverTools.callServerTool(config,'get_calendar_entry',{scheduleId})).scheduleItem};
+      if(!plan){const found=await clips.clipsToPost(input,known,status.connector?.scopes?.includes('schedule:read')?reading:null);return may.message?{...found,cannotPlanYet:{missingScopes:may.missingScopes,permissionsUrl:may.permissionsUrl,message:may.message},next:'First solve cannotPlanYet: tell the person what is missing and give them the link. Then: '+found.next}:found;}
+      requiredString(input.folderPath,'folderPath');
+      return clips.planClips(input,{...known,timeZone:status.timezone,...(may.note?{letPostUrl:may.permissionsUrl}:{}),lockDir:path.join(CONFIG_DIR,'locks'),probe:inspectVideoFile},{...reading,schedule:id=>serverTools.callServerTool(config,'get_posting_schedule',{platformAccountId:id}),drop:body=>serverTools.callServerTool(config,'create_drop',body),hold:async scheduleId=>{const {scheduleItem}=await serverTools.callServerTool(config,'get_calendar_entry',{scheduleId});return api.updateSchedule(config,scheduleId,{automaticPosting:false,expectedRevision:scheduleItem.revision,idempotencyKey:'hold-'+scheduleId.slice(-40)+'-'+scheduleItem.revision});}});
+    }
+    case 'prepare_video_clips': {const status=await api.status(config);requireScopes(status,['content:read']);return require('./video-clips.cjs').importVideo(input,{configDir:CONFIG_DIR,workspace:workspaceMark(status.tenantId),...(config.onProgress?{onProgress:config.onProgress}:{}),importDirectory:path.join(CONFIG_DIR,'tenants',status.tenantId,'imported-videos'),timeZone:status.timezone,outputFolder:require('./clip-storage.cjs').createClipStorage(CONFIG_DIR,{origin:config.apiUrl,tenant:status.tenantId}).resolveVideos,projectContext:accountId=>readAccountProject(config,accountId),...(input.sync?{sync:folderPath=>callTool(config,'sync_clip_package',{folderPath})}:{})});}
     case 'prepare_recording_clips': {
-      const status=await api.status(config);if(!status.connector?.scopes?.includes('content:read'))throw Error('Required connector scope: content:read');
-      return require('./recording-clips.cjs').processTake(requiredString(input.directoryPath,'directoryPath'),{configDir:CONFIG_DIR,timeZone:status.timezone,outputFolder:require('./clip-storage.cjs').createClipStorage(CONFIG_DIR,{origin:config.apiUrl,tenant:status.tenantId}).resolve,recording:sessionId=>apiRequest(config,'GET','/api/connector/studio/sessions/'+encodeURIComponent(sessionId)+'/recording'),projectContext:accountId=>readAccountProject(config,accountId),voiceApi:voiceApi(config),...(input.language?{language:input.language}:{}),...(input.sync?{sync:(folderPath,style)=>callTool(config,'sync_clip_package',{folderPath,scheduleDrafts:style.scheduleDrafts===true,accounts:style.accounts,slots:style.slots,slotsPerDay:style.slotsPerDay})}:{})});
+      const status=await api.status(config);requireScopes(status,['content:read']);
+      return require('./recording-clips.cjs').processTake(requiredString(input.directoryPath,'directoryPath'),{configDir:CONFIG_DIR,workspace:workspaceMark(status.tenantId),timeZone:status.timezone,outputFolder:require('./clip-storage.cjs').createClipStorage(CONFIG_DIR,{origin:config.apiUrl,tenant:status.tenantId}).resolve,recording:sessionId=>apiRequest(config,'GET','/api/connector/studio/sessions/'+encodeURIComponent(sessionId)+'/recording'),projectContext:accountId=>readAccountProject(config,accountId),voiceApi:voiceApi(config),...(input.language?{language:input.language}:{}),...(input.sync?{sync:(folderPath,style)=>callTool(config,'sync_clip_package',{folderPath,scheduleDrafts:style.scheduleDrafts===true,accounts:style.accounts,slots:style.slots,slotsPerDay:style.slotsPerDay})}:{})});
     }
     case 'get_connector_guide': return readConnectorGuide(config,input);
     default:
@@ -642,6 +655,8 @@ async function callTool(config, name, input = {}) {
       return serverTools.callServerTool(config, name, input);
   }
 }
+
+const clipSyncApi=config=>({upload:body=>api.uploadLocalAsset(config,body),draft:body=>api.createScheduleDraft(config,body),calendar:query=>api.calendar(config,query),clips:cursor=>apiRequest(config,'GET','/api/connector/assets/all'+apiQuery({clips:'true',cursor})),update:(id,body)=>apiRequest(config,'PUT','/api/connector/assets/'+encodeURIComponent(id)+'/clip-metadata',body)});
 
 async function readProjectReferenceImage(config,{projectId,assetId,assetVersion,outputPath},save=false) {
  const {buffer,...metadata}=await readProjectReferenceImageBytes(config,projectId,assetId,assetVersion);
@@ -697,6 +712,8 @@ function mcpErrorResult(error) {
   };
   // Round 19: a refused key says what to do instead of a bare code.
   if (httpStatus === 401) details.next = 'This connector\'s sign-in was turned off or has expired. Run check_companion_setup (an app may still launch or run an old connector), or sign in again: itsends setup --profile <name>.';
+  // A missing permission: everything that is missing, and the link where the person allows it.
+  if (providerCode === 'connector_scope_required' && error.data.permissionsUrl) { for (const key of ['message', 'missingScopes', 'permissionsUrl']) details[key] = error.data[key]; details.next = error.data.next; }
   if(httpStatus===409&&['subject_alias_conflict','subject_changed','folder_changed','reference_changed','project_changed'].includes(providerCode)){
     for(const key of ['currentRevision','currentReferenceRevision','matches']){
       if(error.data[key]!==undefined)details[key]=error.data[key];
@@ -1412,10 +1429,10 @@ async function main() {
   if(command==='set-local-clip-storage'){console.log(JSON.stringify(await callTool(config,'set_local_clip_storage',{folderPath:flags.reset===true?null:requiredString(flags.folder,'folder')}),null,2));return;}
   if(command==='watch-recordings'){
     flags.directory=flags.directory||require('./visible-folder.cjs').folder(null,{configDir:CONFIG_DIR});
-    const status=await api.status(config);for(const scope of ['content:read','content:write'])if(!status.connector?.scopes?.includes(scope))throw Error('Required connector scope: '+scope);
+    const status=await api.status(config);requireScopes(status,['content:read','content:write']);
     const storage=require('./clip-storage.cjs').createClipStorage(CONFIG_DIR,{origin:config.apiUrl,tenant:status.tenantId});storage.remember(requiredString(flags.directory,'directory'));
-    const videoJobs=require('./video-clips.cjs').createVideoJobs(CONFIG_DIR,{jobsDirectory:path.join(CONFIG_DIR,'tenants',status.tenantId,'video-clip-jobs'),importDirectory:path.join(CONFIG_DIR,'tenants',status.tenantId,'imported-videos'),timeZone:status.timezone,outputFolder:()=>storage.resolve(flags.directory),projectContext:accountId=>readAccountProject(config,accountId),sync:folderPath=>callTool(config,'sync_clip_package',{folderPath})});
-    let helper,snapshot=()=>({jobs:[]});try{return await require('./recording-clips.cjs').watchRecordings(requiredString(flags.directory,'directory'),{configDir:CONFIG_DIR,timeZone:status.timezone,outputFolder:storage.resolve,once:flags.once===true,includeExisting:flags['include-existing']===true,retry:flags.retry===true,
+    const videoJobs=require('./video-clips.cjs').createVideoJobs(CONFIG_DIR,{workspace:workspaceMark(status.tenantId),jobsDirectory:path.join(CONFIG_DIR,'tenants',status.tenantId,'video-clip-jobs'),importDirectory:path.join(CONFIG_DIR,'tenants',status.tenantId,'imported-videos'),timeZone:status.timezone,outputFolder:()=>storage.resolve(flags.directory),projectContext:accountId=>readAccountProject(config,accountId),sync:folderPath=>callTool(config,'sync_clip_package',{folderPath})});
+    let helper,snapshot=()=>({jobs:[]});try{return await require('./recording-clips.cjs').watchRecordings(requiredString(flags.directory,'directory'),{configDir:CONFIG_DIR,workspace:workspaceMark(status.tenantId),timeZone:status.timezone,outputFolder:storage.resolve,once:flags.once===true,includeExisting:flags['include-existing']===true,retry:flags.retry===true,
       recording:sessionId=>apiRequest(config,'GET','/api/connector/studio/sessions/'+encodeURIComponent(sessionId)+'/recording'),projectContext:accountId=>readAccountProject(config,accountId),voiceApi:voiceApi(config),
       sync:(folderPath,style)=>callTool(config,'sync_clip_package',{folderPath,scheduleDrafts:style.scheduleDrafts===true,accounts:style.accounts,slots:style.slots,slotsPerDay:style.slotsPerDay}),
       onReady:async fn=>{snapshot=fn;let choosing=false;helper=await require('./studio-disk.cjs').createDiskHelper(flags.directory,EDITION_DEFAULTS.appOrigin,4816,{videoClips:async input=>{if(input.action==='choose'){if(choosing)throw Error('A chooser is already open.');choosing=true;try{return {filePath:await require('./video-clips.cjs').chooseVideo()};}finally{choosing=false;}}if(input.action==='status')return videoJobs.status(input.requestId);const {nonce,action,...job}=input;return videoJobs.start(job);},clipStatus:()=>({...snapshot(),storage:storage.get(flags.directory)}),clipStorage:async input=>{if(input.action==='set')return storage.set(input.folderPath,flags.directory);if(input.action==='choose'){if(choosing)throw Error('A folder chooser is already open.');choosing=true;try{const chosen=await require('./clip-storage.cjs').chooseClipFolder();return chosen?storage.set(chosen,flags.directory):{...storage.get(flags.directory),cancelled:true};}finally{choosing=false;}}if(input.action==='open'){const value=storage.get(flags.directory);if(value.usesDefault)fs.mkdirSync(value.effectiveFolderPath,{recursive:true,mode:0o700});return require('./clip-storage.cjs').openClipFolder(value.effectiveFolderPath);}return storage.get(flags.directory);}});console.log('Clip companion ready. Future saved takes will be processed; keep this terminal open.');},onProgress:value=>console.log(JSON.stringify(value)),onClose:()=>helper?.close()});}finally{helper?.close();}

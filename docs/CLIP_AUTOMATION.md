@@ -51,11 +51,17 @@ For stronger editorial choices, start from `clip-work/render-recipe.json`, save 
 
 Every finished render must end in the delivery finalizer. Use **sync_clip_package** to upload both formats without scheduling. Existing **import_clip_package** imports an explicitly reviewed posting plan with human-selected dates/accounts. These are local CLI/MCP tools; browser WebMCP does not get local file paths or transcription access. Restart the MCP connection to discover new tools. For an already imported delivery, sync reuses the verified import receipt and enriches those private assets in place; it does not duplicate files or Calendar drafts.
 
+## Post the finished clips everywhere
+
+Say "Post my new clips" to your AI. It writes a caption for every platform and plans each clip on all your connected accounts: [how it works](CLIP_DELIVERY.md#from-finished-clips-to-every-connected-platform-companion-0890). To make it hands-free, let your AI app run that sentence every day.
+
 ## Optional speedy scheduling
+
+This works without an AI, so its captions are first drafts made from the spoken words.
 
 Choose exact connected Instagram/X/LinkedIn accounts and comma-separated HH:MM slots in Clips defaults. Set the maximum clip groups per day and turn on **Schedule draft suggestions in the next free slots**. It reads every page of the next year's Calendar before choosing slots in your tenant timezone, avoids occupied account/time pairs, preserves guest limits and spaces same-answer clips by at least three days **within this package**. Different package guest overlap needs editorial review. It does not guess accounts or change your existing schedule.
 
-Calendar posts remain unapproved drafts. You review video, wording, timing, trial settings and consent before approval. The current publishing runner cannot publish these new drafts until its ordinary approval/account-consent/provider gates pass. Speedy mode is draft scheduling, not automatic publishing. Existing occupied rows are respected at planning time; concurrent human scheduling can still fill the same slot afterward.
+Its Calendar posts wait for your yes. (Before companion 0.89.0 they could go out by themselves, against this description: automatic posting is the default for new posts and this path did not switch it off.) You review video, wording, timing, trial settings and consent before approval. The current publishing runner cannot publish these new drafts until its ordinary approval/account-consent/provider gates pass. Speedy mode is draft scheduling, not automatic publishing. Existing occupied rows are respected at planning time; concurrent human scheduling can still fill the same slot afterward.
 
 Receipt files preserve exact uploaded assets and draft identities. An exact retry reuses them; edit existing Calendar drafts to change a synced plan rather than importing duplicates. Slot configuration currently belongs to Clips defaults; the general Calendar does not yet have a separate global posting-slot preset.
 

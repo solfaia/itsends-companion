@@ -17,7 +17,7 @@ function afterRecordingQueue(recordings, episodes, {now = Date.now(), days = 14}
       folder: (m.folderName || '?') + '/' + (m.directoryName || ''), exports: (m.exports || []).map(e => e.file),
       episodeId: ep?.id || null, language, guests: ep?.guests || [], missing: ep?.readiness?.missing || ['episode'],
       next: [lb ? 'Transcribe each speaker track with LuxASR (host runs it; see guide after-recording), then import_take_transcript' : 'prepare_recording_clips with language ' + (language || 'of the conversation'),
-        'Edit the long video for YouTube and the clips from your formats', 'upload_local_asset, link outputs on the episode, schedule on the calendar', 'Tell the host; guest delivery only after the host turns it on']
+        'Clips: get_clips_to_post, write each one a caption per platform, then plan_clips puts them in the Calendar on every connected account', 'Edit the long video for YouTube; upload_local_asset, link outputs on the episode, schedule on the calendar', 'Tell the host; guest delivery only after the host turns it on']
     };
   }).filter(Boolean).sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
 }

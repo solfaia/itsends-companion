@@ -12,7 +12,7 @@ async function importVideo(input,{configDir,projectContext,onProgress=()=>{},imp
  const parent=importDirectory||path.join(configDir,'imported-videos');fs.mkdirSync(parent,{recursive:true,mode:0o700});if(fs.realpathSync(parent)!==parent)throw Error('Import workspace must not be a symlink.');
  // The same video with the same choices carries on where an interrupted run stopped (21 Dec 2026: cloud computers get
  // paused or rebuilt). Finished imports are never reused, so asking again after a finished run still starts fresh.
- const jobKey=await sourceKey(file,input),earlier=unfinishedImport(parent,jobKey);
+ const {jobKey,sha256}=await sourceKey(file,input),earlier=unfinishedImport(parent,jobKey);
  if(earlier){
   try{onProgress('importing',.03,'Carrying on where the last run stopped');return await finishImport(earlier.directory,earlier.manifest);}finally{earlier.lock.release();}
  }
@@ -23,7 +23,7 @@ async function importVideo(input,{configDir,projectContext,onProgress=()=>{},imp
  const name=(input.speakerName||'Speaker').trim();if(!name||name.length>80)throw Error('Choose a speaker label of at most 80 characters.');const title=(input.title||path.basename(file,path.extname(file))).trim().slice(0,100);
  const context=input.platformAccountId&&projectContext?await projectContext(input.platformAccountId):null;
  const style={enabled:true,palette:'varied',accent:'#f58a22',captionColor:'#fff4df',wordsPerLine:4,maxClips:4,...input.style,...(input.watermark!==undefined?{watermark:input.watermark}:{}),scheduleDrafts:false};delete style.backgroundImage; // Uploaded style images need a local file; never guess paths.
- const videoInfo=probe.streams.find(s=>s.codec_type==='video');const manifest={schemaVersion:1,takeId,sessionId:null,status:'stopped',durationMs:Math.round(duration*1000),clock:{performanceOrigin:Date.now(),startedPerformanceMs:0},participants:[{id:'speaker',role:'host',name}],tracks:[{id:'camera',kind:'video',offsetMs:0,width:videoInfo.width,height:videoInfo.height},{id:'microphone',kind:'audio',offsetMs:0,language:input.language||'auto'}],exports:[{file:video,bytes:stat.size,trackIds:['camera']},{file:'speech.flac',bytes:fs.statSync(path.join(directory,'speech.flac')).size,trackIds:['microphone']}],feedback:[],delivery:{mode:'video',title,readyForClips:true,projectAccountId:input.platformAccountId||null,style},importedSource:{fileName:path.basename(file),bytes:stat.size,modifiedAt:stat.mtime.toISOString(),jobKey},speakerLabels:'single-label; no automatic diarization'};
+ const videoInfo=probe.streams.find(s=>s.codec_type==='video');const manifest={schemaVersion:1,takeId,sessionId:null,status:'stopped',durationMs:Math.round(duration*1000),clock:{performanceOrigin:Date.now(),startedPerformanceMs:0},participants:[{id:'speaker',role:'host',name}],tracks:[{id:'camera',kind:'video',offsetMs:0,width:videoInfo.width,height:videoInfo.height},{id:'microphone',kind:'audio',offsetMs:0,language:input.language||'auto'}],exports:[{file:video,bytes:stat.size,trackIds:['camera']},{file:'speech.flac',bytes:fs.statSync(path.join(directory,'speech.flac')).size,trackIds:['microphone']}],feedback:[],delivery:{mode:'video',title,readyForClips:true,projectAccountId:input.platformAccountId||null,style},importedSource:{fileName:path.basename(file),bytes:stat.size,modifiedAt:stat.mtime.toISOString(),jobKey,sha256},speakerLabels:'single-label; no automatic diarization'};
  if(context)save(path.join(directory,'project-context.json'),context);
  // session.json is written last: a folder without it was cut off while importing and is never resumed.
  const lock=tryAcquire(path.join(directory,IMPORT_LOCK));save(path.join(directory,'session.json'),manifest);
@@ -38,7 +38,8 @@ async function importVideo(input,{configDir,projectContext,onProgress=()=>{},imp
 async function sourceKey(file,input){
  const hash=crypto.createHash('sha256');for await(const chunk of fs.createReadStream(file,{highWaterMark:4*1024*1024}))hash.update(chunk);
  const {title,speakerName,platformAccountId,language,style,watermark}=input;
- return crypto.createHash('sha256').update(JSON.stringify([hash.digest('hex'),title||null,speakerName||null,platformAccountId||null,language||null,style||null,watermark??null])).digest('hex');
+ const sha256=hash.digest('hex');
+ return {sha256,jobKey:crypto.createHash('sha256').update(JSON.stringify([sha256,title||null,speakerName||null,platformAccountId||null,language||null,style||null,watermark??null])).digest('hex')};
 }
 function unfinishedImport(parent,jobKey){
  for(const name of fs.readdirSync(parent).filter(n=>/^recording_[a-f0-9-]{36}$/.test(n))){

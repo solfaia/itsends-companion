@@ -57,6 +57,8 @@ deliveries, projects, manifests and dependencies. A cloud cleanup decision never
   window, and to freeze a frame render that pane on its own first. Layout: the
   watched video fills the top half (9:16) or the left two thirds (16:9), the faces split the rest; its sound plays
   and dips under the voices.
+- **Put the clips in the Calendar:** `get_clips_to_post`, then `plan_clips` with a caption for every platform. Each clip goes to all connected accounts at
+  free times ([details](CLIP_DELIVERY.md#from-finished-clips-to-every-connected-platform-companion-0890)). For everything else:
 - Upload with `upload_local_asset`, link the outputs on the episode (`update_podcast_episode`), and put the approved finished files in
   the Media library and on the calendar (`create_schedule_draft`). New posts with publishing rights post
   automatically; pass `automaticPosting:false` when the host wants to review first.

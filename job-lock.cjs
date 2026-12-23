@@ -39,4 +39,6 @@ async function acquire(file,{onWait=()=>{},everyMs=2000,timeoutMs=2*60*60*1000}=
   if(Date.now()>until)throw Error('Another clip job has been running for a long time. Wait for it to finish, then try again.');
   await new Promise(resolve=>setTimeout(resolve,everyMs));}
 }
-module.exports={tryAcquire,acquire,alive,processInfo};
+/** Is a run holding this lock right now? */
+const held=file=>alive(owner(file));
+module.exports={tryAcquire,held,acquire,alive,processInfo};

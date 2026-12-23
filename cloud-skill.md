@@ -24,7 +24,7 @@ The itsends companion is installed here as `{{itsends}}`. Transcription and vide
    How long it takes, measured on a test computer with 4 processors: most languages about a quarter of the video's length, **Luxembourgish about three quarters of its length** (an hour of video takes about 45 minutes), plus about 20 seconds for each finished clip. A smaller computer takes longer. Tell the person before a long one. Run it in the background, because commands here have a time limit: `nohup {{itsends}} clip-video … > clips.log 2>&1 &`. The log shows the minutes done; look at it now and then so the computer stays awake.
 4. If the computer was paused or the job was cut off, **run the same command again**. It carries on after the last finished sentence and never uploads a clip twice.
 5. The clips are safe once they are in the Library. This computer can be deleted by its provider, so don't leave the only copy here.
-6. Show the person the clips and captions, then plan the posts together.
+6. Plan the posts: `{{itsends}} tool get_clips_to_post` shows what was said in each clip and where it can go. Write every good clip its own caption for each platform, then `{{itsends}} tool plan_clips --input /path/plan.json` puts them in the Calendar on every connected account at free times. They go out by themselves, the first one at least an hour later; TikTok waits for the person's tap. If the person wants to see the captions first, show them before this step. Do it before this computer is closed: it works on the clip folder here.
 
 `{{itsends}} transcribe-local --file /path/audio.m4a --output /path/transcript.json --speaker "Name" --language lb` only transcribes.
 

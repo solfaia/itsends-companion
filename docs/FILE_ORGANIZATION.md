@@ -23,6 +23,28 @@ One rule for both places, so that a person or an AI that knows one also knows th
 
 Inside a recording: `session.json`, `tracks/` (recovery data), the single tracks, and one playable video for each person, `2026-12-22 14.30 · Anna · video and sound.webm`.
 
+## One post, one folder, one folder per version
+
+Inside a clip folder every clip is one post. In it each platform has its own folder with **its video and its caption together** (since companion 0.89.0):
+
+```
+Clips/2026-12-22 · Bakery tour · <short ids>/
+  POSTING PLAN.md                 what goes out where and when
+  ALL CLIPS/
+    01_why-the-dough-rests/
+      Instagram/   01_….mp4   Caption.txt
+      TikTok/      01_….mp4   Caption.txt
+      YouTube/     01_….mp4   Caption.txt   Title.txt
+      Facebook/ · Threads/ · X/ · LinkedIn/   the same
+      01_…_9x16.mp4 · 01_…_16x9.mp4 · CAPTION.txt (all captions) · TRANSCRIPT.txt
+```
+
+- All seven platforms are always there, also the ones that are not connected. That is where a person or an AI finds the right version for posting by hand.
+- Every platform has a file of its own, so changing one never changes another. On a Mac, and on other disks that can share data between copies, they take no extra space. On most Windows and Linux computers they are normal copies: the platform folders then need three to four times the space of the clip's two videos. When the disk is full the captions are still written, without the extra videos.
+- The clip's folder is named after what is said in it. Its number is the order in which it was recommended.
+- You can tidy up: delete a clip, the ZIPs or `BY SPEAKER`, add your own notes, or change a `Caption.txt`. itsends uses your text and never writes over it.
+- `manifest.json` says the same for programs: `clips[].versions` holds the folders, `clips[].captions` the texts, `clips[].written` the platforms that have a real caption instead of a first draft.
+
 ## From something that was said to its video
 
 1. `search_meeting_transcripts {query}` finds the moment by words or meaning. A recorded one has a `takeId`.
