@@ -10,7 +10,7 @@ Existing single-image/video records and their IDs remain compatible.
 
 ## In the app
 
-In Calendar → Schedule content, turn on **One post with ordered images**. Select
+In Calendar → Plan a post, turn on **One post with ordered images**. Select
 multiple JPEGs from the library or upload multiple files. Add selected slides,
 insert them before another slide, move earlier/later, replace, or remove them.
 Choose exactly one Instagram account. Review the shared caption and every image.

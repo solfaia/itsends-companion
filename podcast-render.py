@@ -3,6 +3,7 @@ No AI, uploads, filler guessing or mutation of original tracks. Stdlib + FFmpeg.
 """
 import json, sys, subprocess, math, re, html
 from pathlib import Path
+from steady_picture import ONE_GRAPH, picture, sound
 p=json.loads(Path(sys.argv[1]).read_text());r=p['recipe'];m=p['manifest'];root=Path(p['recording']).resolve();out=Path(p['output']);ff=p['ffmpeg'];W,H=r['width'],r['height']
 parts=out/'.segments';parts.mkdir();people=m['participants']
 if not 1<=len(people)<=4:raise ValueError('One to four recorded participants supported')
@@ -23,8 +24,9 @@ for index,section in enumerate(r['sections']):
  duration=section['end']-section['start'];chosen=videos if r['layout']=='grid' else [v for v in videos if v[0]['id']==section['speakerId']]
  cols=1 if len(chosen)==1 else 2;rows=math.ceil(len(chosen)/cols);tw=(W//cols)//2*2;th=(H//rows)//2*2;args=[];filters=[];vnames=[];anames=[]
  for i,(person,track,file) in enumerate(chosen):
-  delta=offset(track)-section['start'];args+=['-ss',max(0,-delta),'-i',file]
-  filt=f'[{i}:v]setpts=PTS-STARTPTS,{"hflip," if track.get("mirrored") is True else ""}fps=30,scale={tw}:{th}:force_original_aspect_ratio=decrease:flags=lanczos,pad={tw}:{th}:(ow-iw)/2:(oh-ih)/2:color=0x171b18,tpad=start_duration={max(0,delta)}:stop_mode=clone:stop_duration={duration},trim=duration={duration},setsar=1'
+  delta=offset(track)-section['start'];args+=[*ONE_GRAPH,'-ss',max(0,-delta),'-i',file]
+  # Laid over an empty place of the section's length: a film that ended before keeps its last picture, or stays empty.
+  filt=f'[{i}:v]{picture(tw,th,"0x171b18",max(0,delta),track.get("mirrored") is True,":flags=lanczos")}[f{i}];color=c=0x171b18:s={tw}x{th}:r=30:d={duration},setsar=1[e{i}];[e{i}][f{i}]overlay=eof_action=repeat,trim=duration={duration}'
   if r['showNames'] and p.get('font'):
    name_file=parts/f'name-{i}.txt';name_file.write_text(str(person['name'])[:120]);filt+=f",drawtext=fontfile='{escape_filter(p['font'])}':textfile='{escape_filter(name_file)}':fontsize={max(16,W//60)}:fontcolor=0xfff3dc:box=1:boxcolor=0x171b18@0.85:boxborderw=10:x=20:y=h-55"
   filters.append(filt+f'[v{i}]');vnames.append(f'[v{i}]')
@@ -32,7 +34,7 @@ for index,section in enumerate(r['sections']):
  else:
   layout='|'.join(f'{i%cols*tw}_{i//cols*th}' for i in range(len(chosen)));filters.append(''.join(vnames)+f'xstack=inputs={len(chosen)}:layout={layout}:fill=0x171b18,pad={W}:{H}:0:0:color=0x171b18[v]')
  for j,(_,track,file) in enumerate(audios):
-  delta=offset(track)-section['start'];i=len(chosen)+j;args+=['-ss',max(0,-delta),'-i',file];filters.append(f'[{i}:a]asetpts=PTS-STARTPTS,aresample=48000,adelay={round(max(0,delta)*1000)}:all=1,apad,atrim=duration={duration}[a{j}]');anames.append(f'[a{j}]')
+  delta=offset(track)-section['start'];i=len(chosen)+j;args+=['-ss',max(0,-delta),'-i',file];filters.append(f'[{i}:a]{sound(max(0,delta))},atrim=duration={duration}[a{j}]');anames.append(f'[a{j}]')
  filters.append(''.join(anames)+f'amix=inputs={len(anames)}:duration=longest:normalize=0,alimiter=limit=0.95[a]')
  target=parts/f'part-{index:04d}.mov';run([*args,'-filter_complex',';'.join(filters),'-map','[v]','-map','[a]','-t',duration,'-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','pcm_s16le','-ar','48000','-video_track_timescale','90000',target]);segments.append(target);edit_map.append({'sourceStart':section['start'],'sourceEnd':section['end'],'outputStart':cursor,'outputEnd':cursor+duration,'speakerId':section['speakerId'],'chapterTitle':section['chapterTitle']});cursor+=duration
 concat=parts/'concat.txt';concat.write_text(''.join("file '"+str(v).replace("'","'\\''")+"'\n" for v in segments))

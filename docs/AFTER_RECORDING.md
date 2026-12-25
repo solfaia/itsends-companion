@@ -39,7 +39,11 @@ deliveries, projects, manifests and dependencies. A cloud cleanup decision never
   cut at quiet moments, and add each piece's start time back to its word times.
 - The guest's own copy (double-ender, `list_guest_recordings`) is recorded in the guest's browser with picture and voice
   together. Transcribe and cut the guest from it; place it against the host's `guest_audio` by matching the voice
-  (a steady offset of about 0.1 s on 4 Dec 2026).
+  (a steady offset of about 0.1 s on 4 Dec 2026). Before round 3 (Dec 2026) went live, a
+  copy could be missing after two takes in a row when the guest's line was slow. For a missing
+  one use the host's recording of the guest. **Look at `partial`** (since 25 Dec 2026, when a dropped line stopped ending a
+  take): such a copy covers only a part of the take, because the guest's page started again or stopped its copy while the
+  take went on. Its `createdAt` is where it really begins. Use it for that part and the host's recording for the rest.
 - With in-call transcription enabled, itsends transcribes audio chunks during recording (round 20, 11 Dec 2026): Knowledge → Meetings → Takes, and `search_meeting_transcripts` / `get_meeting_transcript` with the take's `transcriptId`. It is good for finding moments and for notes. For cutting clips, keep using the word-timed transcript of the saved tracks (below), which matches the files exactly.
 - **Voice only takes** (round 21, 11 Dec 2026) have no video, so there are no clips: the companion transcribes the voices on this computer, writes `transcript/<title>.md|.txt|.json` into the take folder and files one meeting per conversation. See `VOICE_ONLY_RECORDING.md`.
 - Other languages: `prepare_recording_clips {directoryPath, language}` transcribes with the installed local Whisper.
@@ -50,6 +54,17 @@ deliveries, projects, manifests and dependencies. A cloud cleanup decision never
   speaker), cleaned start and end, chapters, captions burned in or as an SRT, a thumbnail.
 - Clips: `prepare_recording_clips` renders captioned drafts in portrait and landscape (15–90 s, sentence-bounded,
   max 8). Follow the account's formats (`list_content_formats`) and the "clips from long form" guide for hooks.
+- **When a guest's line was bad:** the line decides how large a guest's picture is (320, 640, 1280 points wide), and it can freeze, start
+  late or stop. The film keeps all of that. `prepare_recording_clips`, `prepare_video_clips` and `render_podcast_episode` handle it since
+  companion 0.90.0. When you edit a guest's film yourself with FFmpeg:
+  - Put `-reinit_filter 0` before its `-i`, and `scale=…:eval=frame` with `pad=…:eval=frame` first in its chain. Otherwise FFmpeg starts over
+    at the change: the picture ends early and no longer fits the sound.
+  - Never use `setpts=PTS-STARTPTS` or `asetpts=PTS-STARTPTS` after `-ss`: after a freeze that puts the whole film too early. Use
+    `fps=30:start_time=0` for the picture and `aresample=async=1:first_pts=0` for the sound.
+  - Lay the picture over a background that runs on (`overlay`, not `shortest=1`), so that a film that ends early doesn't end the clip.
+- **A take that was cut off** (a crash, a power cut): `prepare_recording_clips` accepts it since companion 0.90.0 when everybody's films are
+  whole. If somebody's picture or sound is missing, its answer names the film to use with `prepare_video_clips` instead. The automatic
+  queue leaves such takes alone. A guest who was never heard is left out of the clips when another guest was; `warnings` says so.
 - Watch together: a take that recorded a watched video has `source_video` / `source_audio` and a `sharedVideos`
   timeline in session.json. Since 5 Dec 2026 the watched track is a steady 2560x1440 frame from Record to Stop: the
   video (fitted, black bars) while it was shared and in front, else a dark "No shared video" card. Use `sharedVideos`

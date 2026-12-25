@@ -1,6 +1,6 @@
 {
   "name": "itsends",
-  "version": "0.89.0",
+  "version": "0.90.0",
   "description": "Open-source connector for itsends: let Claude, Codex and other AI assistants make clips, plan posts and publish them from your computer.",
   "keywords": [
     "itsends",
@@ -58,6 +58,7 @@
     "permissions.cjs",
     "recording-clips.cjs",
     "clip-render.py",
+    "steady_picture.py",
     "local-transcription.cjs",
     "local-dependencies.cjs",
     "local-transcription.py",
@@ -81,7 +82,6 @@
     "captions.py",
     "motion.cjs",
     "motion-runner.cjs",
-    "motion-format.json",
     "motion-kit/*.py",
     "motion-kit/*.json",
     "motion-kit/*.txt",
@@ -104,8 +104,7 @@
     "cloud.cjs",
     "cloud-skill.md",
     "cloud-check",
-    "library-download.cjs",
-    "launch-kits.json"
+    "library-download.cjs"
   ],
   "engines": {
     "node": ">=18.0.0"

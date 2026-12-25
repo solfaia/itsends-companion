@@ -4,6 +4,8 @@ Reactions now use a persistent library. Preparing new material does not replace 
 
 Use **Library & history** to browse ready sources and past reactions, filtered by run, X, Instagram, YouTube, reacted, skipped or unfinished. Earlier sessions retain their original source lists and take receipts. Agent access uses `list_reaction_library {offset?, platformAccountId?}`; follow `nextOffset`. This reads saved data and makes no paid provider call.
 
+The desk below the video has the keys in the order you need them (24 Dec 2026): Camera, Mic, **Share tab** (so the video is recorded too), **Tab sound**, Light, Tools, Save folder and Record. The display above them always says the next step. More about the desk.
+
 During recording, **Next** closes the current source's visit and moves forward. On the last item it becomes **Done · save run**. Click when your reaction is finished: it stops once, exports playable files, registers the saved take and hands it to the running local companion. It does not stop at the end of source playback while you may still be talking. The existing companion, FFmpeg, Whisper and upload setup must be running for automatic clips to appear.
 
 Stopping halfway preserves the whole recording. Saved visits containing speech become reacted; skipped, silent, unavailable and untouched items remain eligible for the next run. Skips before recording also appear in history. **Library & history → Prepare next run** carries pending items forward. Recording a stale run containing already reacted sources is refused; prepare a fresh run instead. New preparation while a run is recording never changes its recording snapshot.

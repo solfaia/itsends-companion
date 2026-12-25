@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from steady_picture import ONE_GRAPH, picture, sound
+
 recipe_file, work = Path(sys.argv[1]), Path(sys.argv[2])
 r = json.loads(recipe_file.read_text()); render = r['render']; m = render['manifest']
 ffmpeg, font = render['ffmpeg'], render['font']; family = ImageFont.truetype(font, 24).getname()[0].replace(',', '')
@@ -53,6 +55,7 @@ def file_for(track):
  e=next(e for e in m['exports'] if e['trackIds']==[track['id']]); f=recording/e['file']; real=f.resolve()
  if not real.is_relative_to(recording.resolve()) or not real.is_file(): raise ValueError('Source file escapes recording')
  return real
+def has_film(track): return any(e['trackIds']==[track['id']] for e in m['exports'])
 total=len(r['clips'])*2; done=0
 for c in r['clips']:
  if not (0<=c['start']<c['end']<=m['durationMs']/1000+.1) or c['end']-c['start']>140: raise ValueError('Invalid source interval')
@@ -62,7 +65,7 @@ for c in r['clips']:
   (work/(c['slug']+'.words.json')).write_text(json.dumps({'schemaVersion':1,'wordTimestamps':True,'timebase':'clip-seconds','sourceStart':c['start'],'sourceEnd':c['end'],'words':words,'fillerCutting':False},indent=2))
   videos=[]
   if r['mode'] in ('reaction','demo'):
-   source=next(t for t in m['tracks'] if t['id']=='source_video'); camera=next((t for t in m['tracks'] if t['id']=='camera'),None)
+   source=next(t for t in m['tracks'] if t['id']=='source_video'); camera=next((t for t in m['tracks'] if t['id']=='camera' and has_film(t)),None)
    # A product demo can be a voice-over with no camera (studio-recorder.js, delivery.voiceOver).
    if camera is None and r['mode']!='demo': raise ValueError('The camera track is missing.')
    videos=[(source,'Source')]+([(camera,r['participants'][0]['name'])] if camera else [])
@@ -83,18 +86,21 @@ for c in r['clips']:
   bg=work/(c['slug']+'_'+fmt+'.png'); background(c,W,H,tiles).save(bg)
   command=[ffmpeg,'-hide_banner','-loglevel','error','-y']; filters=[]; audios=[]; duration=c['end']-c['start']
   for i,(track,name) in enumerate(videos):
-   offset=(track.get('offsetMs') or 0)/1000; command+=['-ss',str(max(0,c['start']-offset)),'-i',str(file_for(track))]; t=tiles[i]; delay=max(0,offset-c['start']); filters.append(f'[{i}:v]setpts=PTS-STARTPTS,{"hflip," if track.get("mirrored") is True else ""}tpad=start_duration={delay}:stop_mode=clone:stop_duration=2,fps=30,scale={t["w"]}:{t["h"]}:force_original_aspect_ratio=decrease,pad={t["w"]}:{t["h"]}:(ow-iw)/2:(oh-ih)/2:color=0x101610,setsar=1[v{i}]')
+   offset=(track.get('offsetMs') or 0)/1000; command+=[*ONE_GRAPH,'-ss',str(max(0,c['start']-offset)),'-i',str(file_for(track))]; t=tiles[i]; delay=max(0,offset-c['start']); filters.append(f'[{i}:v]{picture(t["w"],t["h"],"0x101610",delay,track.get("mirrored") is True)}[v{i}]')
   tracks=[t for t in m['tracks'] if t['kind']=='audio' and (t['id']=='microphone' or t.get('participantId') or r['mode'] in ('reaction','demo') and t['id']=='source_audio')]
+  # A guest who was never heard has a place in the list, but no film of it: the clip is made without that voice.
+  tracks=[t for t in tracks if has_film(t)]
   for track in tracks:
-   i=len(videos)+len(audios); offset=(track.get('offsetMs') or 0)/1000; command+=['-ss',str(max(0,c['start']-offset)),'-i',str(file_for(track))]; filters.append(f'[{i}:a]asetpts=PTS-STARTPTS,adelay={round(max(0,offset-c["start"])*1000)}:all=1,apad[a{len(audios)}]'); audios.append(f'[a{len(audios)}]')
-  command+=['-loop','1','-i',str(bg)]; filters.append(f'[{len(videos)+len(audios)}:v]format=yuv420p[bg]'); prior='bg'
-  for i,t in enumerate(tiles): filters.append(f'[{prior}][v{i}]overlay={t["x"]}:{t["y"]}:shortest=1[p{i}]'); prior=f'p{i}'
+   i=len(videos)+len(audios); offset=(track.get('offsetMs') or 0)/1000; command+=['-ss',str(max(0,c['start']-offset)),'-i',str(file_for(track))]; filters.append(f'[{i}:a]{sound(max(0,offset-c["start"]))}[a{len(audios)}]'); audios.append(f'[a{len(audios)}]')
+  command+=['-framerate','30','-loop','1','-i',str(bg)]; filters.append(f'[{len(videos)+len(audios)}:v]format=yuv420p[bg]'); prior='bg'
+  # The background runs on, so a film that ends early holds its last picture and the clip keeps its length (-t below ends it).
+  for i,t in enumerate(tiles): filters.append(f'[{prior}][v{i}]overlay={t["x"]}:{t["y"]}:eof_action=repeat[p{i}]'); prior=f'p{i}'
   mark=(render.get('watermark') or {}); place=(mark.get('placements') or {}).get(fmt)
   filters.append(f"[{prior}]ass='{escape_path(caption_file)}':fontsdir='{escape_path(Path(font).parent)}'["+('cap' if place else 'out')+"]")
   if place:
    # Optional itsends.app badge, last, so captions never cover it. Placement comes from watermark.cjs.
    mark_png=work/(c['slug']+'_'+fmt+'_badge.png'); mark_img=badge(mark,W,H,place); mark_img.save(mark_png); mx=max(round(W*.03),min(round(place['x']*W),W-mark_img.width-round(W*.03)))
-   command+=['-loop','1','-i',str(mark_png)]; filters.append(f'[{len(videos)+len(audios)+1}:v]format=rgba[mark]'); filters.append(f"[cap][mark]overlay={mx}:{round(place['y']*H)}:shortest=1[out]")
+   command+=['-framerate','30','-loop','1','-i',str(mark_png)]; filters.append(f'[{len(videos)+len(audios)+1}:v]format=rgba[mark]'); filters.append(f"[cap][mark]overlay={mx}:{round(place['y']*H)}:shortest=1[out]")
   filters.append(''.join(audios)+f'amix=inputs={len(audios)}:duration=longest:normalize=1,loudnorm=I=-16:TP=-1.5:LRA=11[a]')
   command+=['-filter_complex_threads','2','-filter_complex',';'.join(filters),'-map','[out]','-map','[a]','-t',str(duration),'-c:v','libx264','-threads','4','-preset','fast','-crf','20','-maxrate','12M','-bufsize','24M','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',str(output)]
   # A failed render never leaves a file that a retry treats as complete.

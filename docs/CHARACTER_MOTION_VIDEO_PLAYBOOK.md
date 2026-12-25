@@ -68,7 +68,7 @@ If the project already has a cast, show the cast sheet and ask "same two?". Othe
 Then:
 - Render a **character sheet**: 8 poses with hands, and a portrait.
 - Render an **emotion sheet**: 20 emotions.
-- Ask for approval or edits (e.g. "hair longer", "warmer sweater"). Iterate until approved.
+- Fix what looks wrong. The person sees the sheets together with the storyboard (Stage 8) and says what to change (e.g. "hair longer", "warmer sweater"). Only when they want to design the cast with you, show the sheets first.
 - Register each character in Library → Cast, with:
   - the parameter JSON (Part 2, Character builder);
   - the sheets;
@@ -90,7 +90,7 @@ Then:
   - `over`: high angle.
 - Each camera can push in slowly during a shot.
 - **Story props.** A set can change with the story. Example: the office's sticky notes come down (clutter 1 → 0) as the problem gets solved.
-- Render a camera sheet per set. Get approval and register it in Library → Sets.
+- Render a camera sheet per set. The person sees it together with the storyboard (Stage 8). Save the set they like in Library → Sets.
 
 ### Stage 4: Idea and script
 **Hook formats that worked:**
@@ -134,7 +134,7 @@ Then:
   - **Signpost the list.** The benefit line never starts straight with the first benefit; it opens with a short signpost so the viewer knows what's coming: "And here's what you get: …", "Here's what's inside: …", "What's in it? …", "Inside, you'll learn …". Vary the wording across films. When the other character says it, "And here's what…" makes it a hand-off. The signpost gets its own caption row (rows break after a colon). `director.check_script` blocks a keyword CTA whose benefit line (`cta.benefit_line`) has no signpost.
   - **The full ending, in order:** the CTA (keyword said as a word + the free guide + the free sign-up link) → the signposted benefit list → a closing line that repeats the keyword.
 
-**Show the script as a table** (shot · picture · him · her) and get approval before voicing.
+**Write the script as a table** (shot · picture · him · her). The person sees it together with the storyboard (Stage 8). The local voice is free, so it needs no yes first.
 
 ### Stage 5: Voice (voice first; the picture is timed to the voice)
 - **Default: Kokoro**, local and free. It ships with the itsends companion. Use it **plain**, which was approved by ear (Appendix C).
@@ -239,9 +239,9 @@ Write a `cam` block on each line that should show a presenter. Lines without one
 - **Keep text out of the platform zones** (`kit.ZONES`, 9:16): nothing important above 9.5 % (header), feature text stops at 70 %, captions own 70–78 %, the platform UI owns everything below 80 %. The "Illustration" tag sits just below the header zone.
 - **Use the real brand assets, never lookalikes:** the app icon is `icons/solar-bold-1024.png` with the platform's rounded mask (`app_icon(px, 'ios'|'mac')`: superellipse corners; a square icon looks wrong); prestige ranks use `badge.py` (the app's exact medallion SVG + rank colour + rank name); the end card plays the living SocialAIA S (`s_anim.py`, cached once).
 
-### Stage 8: Storyboard and approval
+### Stage 8: Storyboard, the one look before the film
 - Render the cast storyboard: one frame per character shot and per feature shot, labelled with time, who and camera.
-- Show it to the user with the script table. Get approval before the full render.
+- Show it to the user once, together with the script table, the cast and the sets. The full render needs their yes to exactly this storyboard. It is the only yes before the film is made.
 
 ### Stage 9: Render and mix
 - 9:16 first, 1080×1920 at 30 fps. Then 16:9 recomposed, not the portrait pasted on a panel.
@@ -250,7 +250,7 @@ Write a `cam` block on each line that should show a presenter. Lines without one
 - About 7–10 minutes for a 50–60 s cast film on 10 cores.
 - Make two versions per film: `link` (all platforms) and `keyword` (Instagram).
 - **Platform versions** (`make_film --platform instagram|tiktok|youtube|x|linkedin`), all from one voice recording. Only the ending differs, and **every version ends with a CTA**:
-  - **Instagram**, 9:16: the keyword version (comment → DM).
+  - **Instagram**, 9:16: the keyword version (comment → DM), only where that flow is proven to work. Otherwise leave `instagram` out of the storyboard, whose script check asks for the proof, and use the TikTok version on Instagram too.
   - **TikTok**, 9:16: no DM automation, so it uses the link CTA, with "Create your free account" plus "Follow for more".
   - **YouTube Shorts**, 9:16 (never 16:9): "Subscribe for more".
   - **X and LinkedIn**, 16:9: "The link is right below." It's recomposed for wide (logo left, text right, medium cameras, 58 px captions), not the portrait pasted on a panel.
@@ -276,9 +276,9 @@ Write a `cam` block on each line that should show a presenter. Lines without one
 - Build it with `build_audience_pdf`, in brand colours, with fonts from the PDF kit.
 - Check every page visually. Fix spill-over pages. No image directly after a callout.
 
-### Stage 12: Package and schedule (human approval)
+### Stage 12: Package and plan the posts
 Per platform, write a native caption. Never paste one caption everywhere (`src/post_captions.py` → `DELIVERY/captions/`).
-- **Series rhythm:** one video idea per day, with every platform version of that idea posted the same day at the same time. Create approval-required drafts even before the accounts are connected (itsends accepts them), then connect, and approve last.
+- **Series rhythm:** one video idea per day, with every platform version of that idea posted the same day at the same time. Connect the accounts first: a post planned without an exact account waits, it doesn't go out by itself.
 - **No @handles for in-app usernames.** "@sam23" tags whoever owns that handle on Instagram or X. Write the username without the @ unless you've confirmed it's the member's own account there.
 
 | Platform | Media | Caption pattern |
@@ -300,7 +300,9 @@ Per platform, write a native caption. Never paste one caption everywhere (`src/p
   - create the rule **inactive**, bound to the exact post, with the exact keyword, DM text and resource;
   - the human switches it on;
   - verify a real delivery before the caption promises a DM.
-- Nothing is approved, scheduled or published without the human's explicit OK for that action, unless the project has a standing authorization for that exact scope.
+- Asking for the film and its posts is the go-ahead. Show the finished films, plan the posts (each with its own file as `assetId`, the first at least an hour from now), check each one with `validate_scheduled_post` and say when it goes out. They go out by themselves at their time, without a yes for each one; the person can switch any of them off in the Calendar to check it first. TikTok always waits for their own tap.
+- Hold a post that promises a DM (`automaticPosting:false`) until its rule is on.
+- Only with the person's own yes: spending money, recreating a real person's face or voice, turning on comment or message rules, sending messages.
 
 ---
 
@@ -375,7 +377,7 @@ Ship the reference kit as a versioned, local "motion kit" inside the itsends com
 
 ### 2.6 Guardrails to keep
 - Product facts only from the project's docs or live site. Illustrative screens are labelled.
-- No paid generation, scheduling, approval or publishing without the user's OK for that action.
+- No paid generation without the user's own OK. The posts they asked for are planned and go out by themselves; any of them can be switched off in the Calendar (Stage 12).
 - Comment-to-DM: Instagram only; rules created inactive; verify real delivery before promising.
 - Cached voice lines are reused, so only changed lines cost anything.
 

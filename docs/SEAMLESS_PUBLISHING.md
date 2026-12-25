@@ -117,6 +117,6 @@ That is why no new table or migration was needed: the reserved number **0083 is 
 
 ### People and agents
 
-- Calendar → Schedule content → "One post with several pictures": JPEG, PNG, WebP and GIF can be added; a row of lights (one per platform) shows which ticked accounts can take these pictures and why not; the first picture carries a "Cover" badge; reorder and remove use drawn icons. Saving refuses an account that cannot take the pictures, with the reason. The edit form offers the same editor on the four platforms; the edit sheet hides Duet and Stitch for a TikTok photo post.
+- Calendar → Plan a post → "One post with several pictures": JPEG, PNG, WebP and GIF can be added; a row of lights (one per platform) shows which ticked accounts can take these pictures and why not; the first picture carries a "Cover" badge; reorder and remove use drawn icons. Saving refuses an account that cannot take the pictures, with the reason. The edit form offers the same editor on the four platforms; the edit sheet hides Duet and Stitch for a TikTok photo post.
 - TikTok review stage: a photo post shows every picture in a swipeable strip ("1 / 3 · Cover"); Approve stays off until all pictures have loaded.
 - MCP: `create_schedule_draft` and `update_scheduled_post` take up to 35 `assetIds` with per-platform limits in the description; `get_social_overview` (Facebook, LinkedIn, TikTok summaries) returns `carousels` with the limits; the `publishing` tour, `AGENT_GUIDE.md`, `llms.txt`, Help ("Several pictures in one post") and the platform guides say the same.

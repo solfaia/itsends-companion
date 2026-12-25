@@ -24,25 +24,25 @@ account is set in Connections (automatic posting by default), like any other pos
 
 ## How people use it
 
-**In the app (Kitchen in the menu under More, and "On the menu" on Create):**
+**In the app (Kitchen in the menu, and "Community kitchen" in Create):**
 
-1. The hero shows the kitchen: heat lamps over the counter and the live 3D mascot (WebGL2) in a toque, standing in a
-   steaming pot. It bobs, blinks, looks toward the pointer and cheers when you publish or copy a cook request. Without
-   WebGL2 the light SVG chef stands in; it rests while off screen.
-2. *The pass* is the Market on the 3D arc row with a timeline (the Stats post-row component). The live mascot sits on
-   the plate in focus, and that plate **plays**: its video without sound (the sound key turns sound on, and sound stays
-   on for the next videos in the tab), or its example pictures one after another every 1.8 s. Sort: Relevant (your
-   connected platforms, your language, Menu, like floor, cooks), Newest, On the menu, Saved. Filters: platform chips, then
-   *More filters* for format, language and ingredient. Search covers title, promise and chef, and since 12 Dec 2026 what a recipe means, in any language (KITCHEN_MEANING.md).
-3. Every plate shows its **road to the Menu**: a bar with "62% to the Menu", "Every number met · waiting for a taste"
-   or "On the menu".
+1. At the top: search in your own words or for a chef, Filters (platform, format, language, what you bring), Saved,
+   *Write a recipe* and *My chef page*. The mascot is the chef beside it. It cheers when you publish or copy a recipe.
+   Search covers title, promise and chef, and what a recipe means, in any language (KITCHEN_MEANING.md).
+2. **The Menu** is the first section: the best recipes on a lit counter, the very best in the middle. The plate in focus
+   plays its video without sound (the sound key turns it on, also for the next ones), or shows its pictures one after
+   another. While few community recipes have earned a place, itsends' own tested recipes stand here too.
+3. Below it: *What do you want to make?* (short videos, carousels, image posts and so on), *New from the community*, what
+   you saved, and chefs you follow. Every plate shows its **road to the Menu**: "62% to the Menu", "Every number met ·
+   waiting for a taste" or "On the menu". *Copy* puts one line for your AI on the clipboard.
 4. *Your kitchen*: pick a handle (suggested from your project or workspace names, never your email), then your recipes
    with lights (draft, on the Market / not tasted, tasted, sent back with the staff note, on the menu, hidden) and the
    same bar for recipes on the Market.
-5. A recipe opens a dialog with the Road to the Menu card (verified cooks of the target, cooks who like it, kept, and what
-   is still missing), example videos playing quietly, steps, tools (they read, save drafts and plan posts; planned posts
-   go out the way Connections are set), ingredients, plating, what it uses, likes, reviews and cooks. **Cook with my AI** copies one sentence, `Cook the itsends recipe @chef/slug`, to paste
-   into the user's AI. Save keeps it in Favourites; anyone except the chef can like it and write a review.
+5. A recipe opens with its example, the chef's own words and **Copy recipe**: one click copies one sentence, `Cook the
+   itsends recipe @chef/slug`, to paste into the user's AI. Below stand the steps (commands word for word), the Road to
+   the Menu (verified cooks of the target, cooks who like it, kept, and what is still missing), tools (planned posts
+   go out the way Connections are set), what you bring, how it comes out, what it runs, and the reviews. Save keeps it in
+   Favourites; anyone except the chef can like it and write a review.
 6. **Write a recipe** is the form above, with chips instead of free text wherever possible and an example picker over
    your own images and videos. Problems come back per field ("Step 2: remove links and web addresses").
 7. While a cook runs, the hero shows "Your AI is cooking …" with **Stop**.
